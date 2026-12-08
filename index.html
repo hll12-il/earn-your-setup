@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Earn Your Setup</title>
+<meta name="claude:search" content="A goal-saving app for teens that draws a gaming PC, MacBook or console and builds it up part by part as money is earned. Users log earnings and wasted spending in a slide-up sheet, take a short quiz to find side hustles that fit their age and free time, and see how many weeks are left. Polished light interface with icon tabs on phones and a sidebar on computers, like a savings tracker or goal app.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Earn Setup">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped product, calm and confident, a little game-like. IDEA: an assembly bench where your setup is built piece by piece.
+   PICTURE: a drawn PC/MacBook/console whose parts light up as they are paid for. COLOUR and TYPE: white, ink, cobalt #3346ff, one lime for "unlocked"; Inter with tight numerals.
+   LAYOUT: phone = stacked screens + icon tab bar + floating add; computer = sidebar, build panel, checklist side by side. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0c0e1a);--surf:light-dark(#ffffff,#151829);--surf2:light-dark(#f1f2f8,#1d2136);--ink:light-dark(#0e1020,#eef0fa);--mute:light-dark(#6b7090,#9aa0bf);--line:light-dark(#e6e8f2,#262a42);--acc:#3346ff;--acc2:light-dark(#eceeff,#22275a);--ok:#b7f03a;--okInk:#1b2600;--bad:#f0445a;--sh:light-dark(0 1px 2px rgba(14,16,32,.06),0 1px 2px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:10px}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}.sm{font-size:13px}svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></symbol>
+</svg>
+
+<style>
+.shell{display:grid;min-height:100dvh}
+@media(min-width:960px){.shell{grid-template-columns:240px minmax(0,1fr)}}
+.side{display:none}
+@media(min-width:960px){.side{display:flex;flex-direction:column;gap:6px;padding:24px 16px;border-right:1px solid var(--line);background:var(--surf);position:sticky;top:0;height:100dvh}}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:16px;padding:0 8px 18px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#fff}
+.mark span{width:12px;height:12px;border:2.5px solid #fff;border-radius:3px;border-right-color:var(--ok)}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--mute);font-weight:500;min-height:44px;width:100%;text-align:left}
+.nav.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#fff;font-weight:600;border-radius:12px;min-height:46px;padding:0 18px;box-shadow:0 6px 16px rgba(51,70,255,.28)}
+.side .addbtn{margin-top:auto}
+.main{padding:calc(16px + env(safe-area-inset-top)) max(4vw,16px) 120px;max-width:1180px;width:100%;margin:0 auto}
+@media(min-width:960px){.main{padding:28px 36px 48px}}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+@media(min-width:960px){.mhead .brand{display:none}}
+.mhead .brand{padding:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;box-shadow:var(--sh)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--sh)}
+.screen{display:none}.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+</style>
+<div class="shell">
+<aside class="side" id="side">
+  <div class="brand"><div class="mark"><span></span></div>Earn Your Setup</div>
+  <button class="nav on" data-s="home"><svg class="i"><use href="#i-home"/></svg>Build</button>
+  <button class="nav" data-s="hustles"><svg class="i"><use href="#i-bulb"/></svg>Hustles</button>
+  <button class="nav" data-s="history"><svg class="i"><use href="#i-list"/></svg>History</button>
+  <button class="nav" data-s="goal"><svg class="i"><use href="#i-target"/></svg>My goal</button>
+  <button class="addbtn" data-add><svg class="i"><use href="#i-plus"/></svg>Add money</button>
+</aside>
+
+<main class="main">
+<div class="mhead"><div class="brand"><div class="mark"><span></span></div>Earn Your Setup</div><span class="chip" id="goalChip"></span></div>
+
+<style>
+.hero{display:grid;gap:20px}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+.stage{position:relative;background:radial-gradient(120% 90% at 70% 10%,#2a2f63 0%,#14162b 55%,#0b0c18 100%);border-radius:16px;aspect-ratio:400/290;display:grid;place-items:center;overflow:hidden}
+.stage svg{width:94%;height:94%}
+.stage .g{transition:opacity .7s,filter .7s}
+.stage .g.lock{opacity:.1;filter:grayscale(1) brightness(2.4)}
+.stage .g.nx{opacity:.26;filter:grayscale(1) brightness(2.4);animation:nx 2.2s ease-in-out infinite}
+@keyframes nx{50%{opacity:.42}}
+.stage .g.new{transform-box:fill-box;transform-origin:center;animation:pop .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{opacity:0;transform:translateY(-14px) scale(.92)}60%{opacity:1;transform:translateY(2px) scale(1.03)}}
+.big{font-size:clamp(36px,7vw,52px);font-weight:800;letter-spacing:-.04em}
+.bar{height:10px;border-radius:99px;background:var(--surf2);overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.nextc{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px;border-radius:14px;background:var(--surf2)}
+.nextc .ico{width:40px;height:40px;border-radius:12px;background:var(--surf);display:grid;place-items:center;color:var(--acc);flex:none}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:18px;letter-spacing:-.02em}
+.grid2{display:grid;gap:16px;margin-top:16px}
+@media(min-width:960px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.ptitle h3{font-size:17px}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.parts li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.parts li:last-child{border:0}
+.dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--surf2);color:var(--mute);flex:none}
+.dot svg{width:16px;height:16px}
+.parts li.on .dot{background:var(--ok);color:var(--okInk)}
+.parts .nm{flex:1;font-weight:500}.parts li.on .nm{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line)}
+.parts .pr{font-weight:600;white-space:nowrap}
+.mini{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.mini:last-child{border:0}
+.empty{padding:18px;text-align:center;color:var(--mute);background:var(--surf2);border-radius:14px}
+</style>
+<section class="screen on" id="s-home">
+  <div class="card hero">
+    <div class="stage" id="stage"></div>
+    <div>
+      <div class="sm mute" id="goalName"></div>
+      <div class="big" id="haveBig">$0</div>
+      <div class="mute" id="ofGoal"></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="sm mute" id="pctTxt"></div>
+      <div class="nextc" id="nextC"></div>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card"><div class="ptitle"><h3>Build checklist</h3><span class="sm mute" id="partCount"></span></div><ul class="parts" id="parts"></ul><p class="sm mute" style="margin:10px 0 0">Example prices. Change them in My goal.</p></div>
+    <div class="card"><div class="ptitle"><h3>Recent</h3><button class="sm" style="color:var(--acc);font-weight:600;min-height:44px" data-go="history">See all</button></div><div id="recent"></div></div>
+  </div>
+</section>
+
+<style>
+.qgrid{display:grid;gap:14px}
+@media(min-width:760px){.qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lbl{font-size:13px;font-weight:600;margin-bottom:6px;display:block}
+.inp{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surf);padding:0 14px;font-size:16px}
+.seg{display:flex;gap:4px;background:var(--surf2);padding:4px;border-radius:12px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:40px;border-radius:9px;font-weight:500;font-size:14px;color:var(--mute);padding:0 10px}
+.seg button.on{background:var(--surf);color:var(--ink);font-weight:600;box-shadow:var(--sh)}
+.hc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surf)}
+.rank{grid-row:span 3;width:36px;height:36px;border-radius:11px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.hc h4{margin:0;font-size:16px;letter-spacing:-.01em}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-right:6px;white-space:nowrap}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);background:var(--surf2);padding:12px 14px;border-radius:12px;margin-top:14px}
+</style>
+<section class="screen" id="s-hustles">
+  <h2 style="font-size:26px;margin:4px 0 4px">Find your best hustles</h2>
+  <p class="mute" style="margin:0 0 16px">Five questions. Your top three update as you answer.</p>
+  <div class="grid2" style="margin-top:0">
+    <div class="card qgrid" style="align-content:start">
+      <div><span class="lbl">Your age</span><input class="inp" id="qAge" type="number" inputmode="numeric" min="10" max="25"></div>
+      <div><span class="lbl">Free hours per week</span><input class="inp" id="qHrs" type="number" inputmode="numeric" min="0" max="40"></div>
+      <div><span class="lbl">Do you have a bike?</span><div class="seg" data-q="bike"><button data-a="Yes">Yes</button><button data-a="No">No</button></div></div>
+      <div><span class="lbl">Old stuff you could sell?</span><div class="seg" data-q="stuff"><button data-a="Yes">Yes</button><button data-a="No">No</button></div></div>
+      <div style="grid-column:1/-1"><span class="lbl">What do you enjoy?</span><div class="seg" data-q="like"><button data-a="Anything">Anything</button><button data-a="Outdoors">Outdoors</button><button data-a="Pets">Pets</button><button data-a="Kids">Kids</button><button data-a="Tech">Tech</button><button data-a="Selling">Selling</button></div></div>
+    </div>
+    <div style="display:grid;gap:10px;align-content:start" id="top3"></div>
+  </div>
+  <div class="note"><svg class="i" style="width:18px;height:18px"><use href="#i-shield"/></svg><span>Pay rates are rough estimates. Ask around to see what people near you charge. A parent approves online selling or online work, you never meet a buyer alone, and in-person jobs are for neighbors and people your family knows.</span></div>
+</section>
+
+<style>
+.hrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.hrow:last-child{border:0}
+.hic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.hic.e{background:var(--acc2);color:var(--acc)}.hic.l{background:light-dark(#fde8eb,#3a1820);color:var(--bad)}
+.hrow .amt{font-weight:700;white-space:nowrap}
+.del{width:44px;height:44px;display:grid;place-items:center;color:var(--mute);border-radius:10px}
+.dgroup{font-size:12px;font-weight:600;color:var(--mute);text-transform:none;margin:14px 0 2px}
+</style>
+<section class="screen" id="s-history">
+  <h2 style="font-size:26px;margin:4px 0 16px">History</h2>
+  <div class="grid2" style="margin-top:0">
+    <div class="card" id="hist"></div>
+    <div style="display:grid;gap:12px;align-content:start"><div class="card" id="bestCard"></div><div class="card" id="byHustle"></div></div>
+  </div>
+</section>
+
+<style>
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:8px;margin-bottom:8px}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.pre{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:var(--surf);min-height:64px}
+.pre b{display:block;font-size:15px}.pre.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.ghost{border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600;background:var(--surf)}
+.danger{color:var(--bad)}
+</style>
+<section class="screen" id="s-goal">
+  <h2 style="font-size:26px;margin:4px 0 16px">My goal</h2>
+  <div class="grid2" style="margin-top:0">
+    <div class="card qgrid" style="align-content:start;grid-template-columns:minmax(0,1fr)">
+      <div><span class="lbl">What are you saving for?</span><div class="presets" id="presets"></div></div>
+      <div><span class="lbl">Goal name</span><input class="inp" id="gName"></div>
+      <div class="qgrid" style="grid-template-columns:minmax(0,1fr) 110px"><div><span class="lbl">Money I already have</span><input class="inp" id="gStart" type="number" inputmode="decimal" min="0"></div><div><span class="lbl">Currency</span><select class="inp" id="gCur"><option>$</option><option>₪</option><option>€</option><option>£</option></select></div></div>
+      <div><span class="lbl">Parts, in unlock order</span><div id="editParts"></div><button class="ghost" id="addPart" style="width:100%">+ Add part</button></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card qgrid" style="grid-template-columns:minmax(0,1fr)">
+        <div><h3 style="font-size:17px">Parent match</h3><p class="sm mute" style="margin:4px 0 0">Optional. A parent adds money for every amount you earn, up to a limit.</p></div>
+        <div class="seg" id="matchOn"><button data-m="1">On</button><button data-m="0">Off</button></div>
+        <div class="qgrid"><div><span class="lbl">Adds per 1 earned</span><input class="inp" id="mRatio" type="number" inputmode="decimal" min="0" step="0.05"></div><div><span class="lbl">Max in total</span><input class="inp" id="mCap" type="number" inputmode="decimal" min="0"></div></div>
+      </div>
+      <div class="card"><h3 style="font-size:17px;margin-bottom:4px">My own items</h3><p class="sm mute" style="margin:0 0 10px">Hustles and spending types you added with “Other”.</p><div id="myItems"></div></div>
+      <div class="card"><button class="ghost danger" id="reset" style="width:100%">Reset everything</button><div id="resetAsk" style="display:none;margin-top:12px"><p class="sm" style="margin:0 0 10px">Delete all entries and settings? This can't be undone.</p><div style="display:flex;gap:8px"><button class="ghost" id="resetNo" style="flex:1">Cancel</button><button class="ghost" id="resetYes" style="flex:1;background:var(--bad);color:#fff;border-color:var(--bad)">Reset</button></div></div></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:light-dark(rgba(255,255,255,.92),rgba(21,24,41,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+@media(min-width:960px){.tabbar{display:none}}
+.tab{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--mute);min-height:48px;align-content:center}
+.tab.on{color:var(--acc)}
+.fab{width:56px;height:56px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;margin:-22px auto 0;box-shadow:0 8px 20px rgba(51,70,255,.35)}
+.fab svg{width:26px;height:26px}
+.scrim{position:fixed;inset:0;background:rgba(10,12,28,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;background:var(--surf);border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-height:92dvh;overflow:auto}
+.sheet.on{transform:none}
+@media(min-width:960px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:460px;border-radius:22px;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:all .2s}.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+@media(min-width:960px){.grab{display:none}}
+.amtbox{display:flex;align-items:center;justify-content:center;gap:4px;margin:18px 0 6px}
+.amtbox span{font-size:34px;font-weight:700;color:var(--mute)}
+.amtbox input{border:0;background:none;font-size:48px;font-weight:800;letter-spacing:-.04em;width:6ch;text-align:center;outline:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:500;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.mychip{display:inline-flex;align-items:center;gap:2px;background:var(--surf2);border-radius:99px;padding:2px 2px 2px 12px;margin:0 6px 6px 0;font-size:14px}
+.save{width:100%;min-height:52px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;margin-top:16px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:var(--surf);padding:12px 18px;border-radius:14px;font-weight:600;z-index:40;transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}.toast .k{width:22px;height:22px;border-radius:7px;background:var(--ok);color:var(--okInk);display:grid;place-items:center}
+.onb{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-items:center;padding:24px}
+.onb.on{display:grid}
+.onb .box{max-width:520px;width:100%}
+</style>
+<nav class="tabbar" id="tabbar">
+  <button class="tab on" data-s="home"><svg class="i"><use href="#i-home"/></svg>Build</button>
+  <button class="tab" data-s="hustles"><svg class="i"><use href="#i-bulb"/></svg>Hustles</button>
+  <button aria-label="Add money" data-add><div class="fab"><svg class="i"><use href="#i-plus"/></svg></div></button>
+  <button class="tab" data-s="history"><svg class="i"><use href="#i-list"/></svg>History</button>
+  <button class="tab" data-s="goal"><svg class="i"><use href="#i-target"/></svg>Goal</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Add money">
+  <div class="grab"></div>
+  <div class="seg" id="kind"><button data-k="earn" class="on">I earned</button><button data-k="leak">I spent</button></div>
+  <div class="amtbox"><span id="curSign">$</span><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="Amount"></div>
+  <p class="sm mute" style="text-align:center;margin:0 0 14px" id="kindHint">Money you got paid</p>
+  <div class="qgrid" style="grid-template-columns:minmax(0,1fr)">
+    <div id="fHustle"><span class="lbl">Hustle</span><select class="inp" id="hustle"></select></div>
+    <div id="fOtherH" style="display:none"><span class="lbl">What was it?</span><input class="inp" id="otherH" placeholder="e.g. Painting a fence"><label class="chk"><input type="checkbox" id="saveH" checked>Add it to my hustle list</label></div>
+    <div id="fHours"><span class="lbl">Hours it took <span class="mute" style="font-weight:400">(optional)</span></span><input class="inp" id="hours" type="number" inputmode="decimal" min="0" step="0.25"></div>
+    <div id="fLeak" style="display:none"><span class="lbl">What was it?</span><div class="seg" id="leakType"></div></div>
+    <div id="fOtherL" style="display:none"><span class="lbl">What was it?</span><input class="inp" id="otherL" placeholder="e.g. Concert ticket"><label class="chk"><input type="checkbox" id="saveL" checked>Add it to my list</label></div>
+    <div><span class="lbl">Note <span class="mute" style="font-weight:400">(optional)</span></span><input class="inp" id="note" placeholder="Raked the neighbors' yard"></div>
+  </div>
+  <button class="save" id="save">Save</button>
+</div>
+<div class="toast" id="toast"><span class="k"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg></span><span id="toastTxt"></span></div>
+
+<div class="onb" id="onb"><div class="box">
+  <div class="brand" style="padding:0 0 28px"><div class="mark"><span></span></div>Earn Your Setup</div>
+  <h1 style="font-size:clamp(30px,6vw,40px);margin-bottom:8px">What are you saving for?</h1>
+  <p class="mute" style="margin:0 0 20px">Pick one. You can change the parts and prices any time.</p>
+  <div class="presets" id="onbPresets"></div>
+</div></div>
+
+<script>
+{
+const PRESETS={
+  'Gaming PC':{d:'Build it part by part',p:[['Case',80],['Power supply',90],['Motherboard',150],['RAM (32GB)',100],['SSD (1TB)',80],['CPU',200],['Graphics card',450],['Monitor',180],['Keyboard + mouse',70]]},
+  'MacBook':{d:'Fill it up in four steps',p:[['First quarter',250],['Halfway there',250],['Three quarters',250],['MacBook Air',249]]},
+  'Console':{d:'Console + extras',p:[['Console',499],['Extra controller',75],['First game',70]]},
+  'Custom':{d:'Anything you want',p:[['My goal',500]]}
+};
+const HUSTLES=[
+ ['Sell old games, consoles & gear',13,0,1,'Selling',15,30,0,'With a parent, list on a local marketplace app. Clean it and shoot bright photos.'],
+ ['Rake leaves / yard work',13,0,0,'Outdoors',12,20,0,'Knock on 10 neighbors’ doors on a weekend, with a parent’s OK.'],
+ ['Shovel snow',13,0,0,'Outdoors',15,30,0,'Offer an “every snow day” deal before winter starts.'],
+ ['Dog walking / pet sitting',13,0,0,'Pets',12,20,0,'Start with neighbors and family friends who work long days.'],
+ ['Wash cars for neighbors',13,0,0,'Outdoors',15,25,20,'Buy soap and sponges once. Weekend mornings work best.'],
+ ['Clean trash bins',13,0,0,'Outdoors',15,25,15,'Offer it the day after trash pickup.'],
+ ['Water plants / house-sit',13,0,0,'Pets',10,20,0,'Neighbors going on vacation need this. A parent posts in the street group.'],
+ ['Babysitting',14,0,0,'Kids',12,20,0,'Take a babysitting or first-aid course. Parents pay more.'],
+ ['Tutor younger kids',14,0,0,'Kids',15,25,0,'Pick your best subject and ask parents at a younger sibling’s school.'],
+ ['Tech help for neighbors',14,0,0,'Tech',15,30,0,'Phones, Wi-Fi, TVs. Older neighbors love this.'],
+ ['Coach younger kids in your game',14,0,0,'Tech',10,20,0,'With a parent’s OK, online or with family friends’ kids.'],
+ ['Errands by bike',14,1,0,'Outdoors',10,15,0,'Pick up groceries or pharmacy orders for neighbors.'],
+ ['Holiday lights setup',15,0,0,'Outdoors',15,25,0,'Ground level or low ladders only.'],
+ ['Video edits / thumbnails',15,0,0,'Tech',10,25,0,'With a parent’s OK. Make three free samples to show your work.'],
+ ['Thrift flipping',15,0,0,'Selling',10,25,30,'With a parent. Start with what you know: games, sneakers, gear.'],
+ ['Part-time job',16,0,0,'Anything',12,17,0,'Check the minimum working age where you live.']
+];
+const KEY='earnYourSetup.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const make=pr=>({goal:pr==='Custom'?'My goal':pr,preset:pr,parts:PRESETS[pr].p.map(([n,p])=>({id:uid(),n,p})),start:0,cur:'$',entries:[],match:{on:false,ratio:0.5,cap:300},quiz:{age:15,hrs:6,bike:'No',stuff:'Yes',like:'Anything'},myH:[],myL:[]});
+const LEAKS=['Skins / in-game','Food','Subscriptions'];
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>S.cur+(Math.round(v*100)/100).toLocaleString(undefined,{maximumFractionDigits:v%1?2:0});
+const icon=(n,s='')=>`<svg class="i" ${s}><use href="#i-${n}"/></svg>`;
+
+function T(){
+  const earns=S.entries.filter(e=>e.k==='earn');
+  const earned=earns.reduce((a,e)=>a+e.a,0),leaks=S.entries.filter(e=>e.k==='leak').reduce((a,e)=>a+e.a,0);
+  const match=S.match.on?Math.min(S.match.cap,earned*S.match.ratio):0;
+  const have=Math.max(0,S.start+earned+match-leaks),goal=S.parts.reduce((a,p)=>a+(+p.p||0),0);
+  const first=earns.length?Math.min(...earns.map(e=>e.t)):0;
+  const perWeek=earns.length?(earned+match)/Math.max(1,(Date.now()-first)/6048e5):0;
+  let run=0;const cum=S.parts.map(p=>run+=+p.p||0);
+  const unlocked=cum.filter(c=>goal>0&&c<=have).length;
+  return{earned,leaks,match,have,goal,perWeek,cum,unlocked};
+}
+
+/* Drawings: detailed scenes; each piece is a <g> that is ghosted until its part is paid for. */
+let prevLit=null;
+function pieceStates(t,keys){
+  const n=S.parts.length,K=keys.length,st={};
+  keys.forEach((k,j)=>{let i=-1;
+    if(k.words){i=S.parts.findIndex(p=>k.words.some(w=>p.n.toLowerCase().includes(w)))}
+    if(i<0)i=Math.min(n-1,Math.ceil((j+1)*n/K)-1);
+    st[k.id]=i<t.unlocked?'lit':(i===t.unlocked?'nx':'lock')});
+  const lit=new Set(Object.keys(st).filter(k=>st[k]==='lit'));
+  const fresh=prevLit?[...lit].filter(k=>!prevLit.has(k)):[];prevLit=lit;
+  fresh.forEach(k=>st[k]+=' new');return st;
+}
+const G=(st,id,body)=>`<g class="g ${st[id]}">${body}</g>`;
+function keyRows(x0,x1,y0,rows,rh,gap,skew,fill){let o='';for(let r=0;r<rows;r++){const y=y0+r*(rh+gap),inset=skew*(rows-r),a=x0+inset,b=x1-inset,cols=14,w=(b-a-gap*(cols-1))/cols;for(let c=0;c<cols;c++)o+=`<rect x="${(a+c*(w+gap)).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${rh}" rx="1.2" fill="${fill}"/>`}return o}
+const DEFS=`<defs>
+<linearGradient id="gCase" x1="0" x2="1"><stop offset="0" stop-color="#2a2e3d"/><stop offset=".5" stop-color="#1b1e29"/><stop offset="1" stop-color="#11131b"/></linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="gRgb" x1="0" x2="1"><stop offset="0" stop-color="#ff3d81"/><stop offset=".5" stop-color="#7b5cff"/><stop offset="1" stop-color="#21d4fd"/></linearGradient>
+<linearGradient id="gGpu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f52"/><stop offset="1" stop-color="#1a1d27"/></linearGradient>
+<linearGradient id="gScr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a66"/><stop offset=".55" stop-color="#7b3fe4"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
+<linearGradient id="gAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebf0"/><stop offset="1" stop-color="#b9bdc8"/></linearGradient>
+<linearGradient id="gWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3cff"/><stop offset=".5" stop-color="#b04dff"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+<linearGradient id="gBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f3d"/><stop offset="1" stop-color="#5b2bd9"/></linearGradient>
+<radialGradient id="gFan"><stop offset="0" stop-color="#4a4f66"/><stop offset="1" stop-color="#14161e"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>`;
+const fan=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gFan)" stroke="#0b0c12" stroke-width="1.5"/>`+[0,72,144,216,288].map(a=>`<path d="M${cx} ${cy} q${(r*.9).toFixed(1)} ${(-r*.25).toFixed(1)} ${(r*.75).toFixed(1)} ${(-r*.75).toFixed(1)}" fill="none" stroke="#6b7190" stroke-width="${(r/5).toFixed(1)}" stroke-linecap="round" transform="rotate(${a} ${cx} ${cy})"/>`).join('')+`<circle cx="${cx}" cy="${cy}" r="${(r*.28).toFixed(1)}" fill="#20232f" stroke="#3a3f55"/>`;
+
+function drawing(t){
+  const pct=t.goal?Math.min(1,t.have/t.goal):0;
+  if(S.preset==='Gaming PC'){
+    const st=pieceStates(t,[{id:'case',words:['case']},{id:'psu',words:['power','psu']},{id:'mb',words:['mother','board']},{id:'ram',words:['ram','memory']},{id:'ssd',words:['ssd','storage','drive']},{id:'cpu',words:['cpu','processor']},{id:'gpu',words:['graph','gpu','video card']},{id:'mon',words:['monitor','screen','display']},{id:'kb',words:['keyboard','mouse']}]);
+    return `<svg viewBox="0 0 400 290" aria-label="Gaming PC being built">${DEFS}
+    <ellipse cx="200" cy="268" rx="190" ry="8" fill="#000" opacity=".25"/>
+    ${G(st,'mon',`<rect x="18" y="34" width="186" height="122" rx="9" fill="#0f1118"/><rect x="24" y="40" width="174" height="104" rx="3" fill="url(#gScr)"/>
+      <circle cx="150" cy="78" r="14" fill="#ffd166" opacity=".9"/><path d="M24 144l38-40 22 20 30-34 36 30 22-16 26 40z" fill="#1b0f3d" opacity=".85"/><path d="M24 144l30-24 30 24z" fill="#120a2a"/>
+      <path d="M30 46l60 0-40 60z" fill="#fff" opacity=".06"/><rect x="104" y="146" width="16" height="0" /><rect x="96" y="156" width="32" height="34" fill="url(#gAlu)"/><path d="M70 190h84l8 10H62z" fill="url(#gAlu)"/><circle cx="111" cy="150" r="1.6" fill="#21d4fd"/>`)}
+    ${G(st,'kb',`<rect x="14" y="250" width="186" height="6" rx="3" fill="url(#gRgb)" filter="url(#glow)" opacity=".8"/><path d="M26 222h164l10 30H16z" fill="#161925" stroke="#2c3146"/>${keyRows(24,192,226,5,4,1.6,1.6,'#2d3245')}
+      <path d="M214 230c0-9 6-14 12-14s12 5 12 14v14c0 8-6 12-12 12s-12-4-12-12z" fill="#161925" stroke="#2c3146"/><rect x="224.5" y="221" width="3" height="7" rx="1.5" fill="#7b5cff"/><path d="M214 236h24" stroke="url(#gRgb)" stroke-width="1.5"/>`)}
+    ${G(st,'case',`<rect x="246" y="28" width="134" height="232" rx="10" fill="url(#gCase)"/><path d="M380 30l14 8v214l-14 8z" fill="#0c0d13"/><path d="M386 60v170" stroke="url(#gRgb)" stroke-width="2.5" filter="url(#glow)"/><path d="M386 60v170" stroke="url(#gRgb)" stroke-width="1.2"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="${268+i*15}" y="32" width="10" height="2" rx="1" fill="#3a3f55"/>`).join('')}<rect x="256" y="40" width="114" height="210" rx="6" fill="#0a0b11" stroke="#3a3f55"/>
+      <rect x="252" y="258" width="22" height="6" rx="2" fill="#0b0c12"/><rect x="352" y="258" width="22" height="6" rx="2" fill="#0b0c12"/><circle cx="387" cy="44" r="2" fill="#21d4fd"/>`)}
+    ${G(st,'mb',`<rect x="266" y="50" width="94" height="112" rx="3" fill="#13201b" stroke="#2a3a33"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M270 ${60+i*14}h${30+i*7}" stroke="#2e4a3e" stroke-width="1"/>`).join('')}
+      <rect x="268" y="52" width="16" height="34" rx="2" fill="#2b2f3d"/>${[0,1,2,3,4].map(i=>`<rect x="270" y="${55+i*6}" width="12" height="3" fill="#454b60"/>`).join('')}<rect x="300" y="52" width="40" height="8" rx="2" fill="#2b2f3d"/><rect x="272" y="128" width="84" height="3" rx="1" fill="#454b60"/><rect x="272" y="146" width="84" height="3" rx="1" fill="#454b60"/><circle cx="350" cy="152" r="4" fill="#2b2f3d"/>`)}
+    ${G(st,'cpu',`<rect x="296" y="72" width="34" height="34" rx="3" fill="#2b2f3d"/>${fan(313,89,15)}<circle cx="313" cy="89" r="16.5" fill="none" stroke="url(#gRgb)" stroke-width="2.2"/><circle cx="313" cy="89" r="16.5" fill="none" stroke="url(#gRgb)" stroke-width="3" filter="url(#glow)" opacity=".7"/>`)}
+    ${G(st,'ram',`<rect x="338" y="64" width="6" height="46" rx="1" fill="#1d2030"/><rect x="347" y="64" width="6" height="46" rx="1" fill="#1d2030"/><rect x="338" y="62" width="6" height="7" rx="1.5" fill="url(#gRgb)"/><rect x="347" y="62" width="6" height="7" rx="1.5" fill="url(#gRgb)"/><rect x="336" y="60" width="19" height="10" fill="url(#gRgb)" filter="url(#glow)" opacity=".5"/>`)}
+    ${G(st,'ssd',`<rect x="276" y="114" width="40" height="8" rx="1.5" fill="#262a38"/><rect x="280" y="116" width="14" height="4" fill="#5b6177"/><rect x="298" y="116" width="10" height="4" fill="#3d4356"/>`)}
+    ${G(st,'gpu',`<rect x="262" y="132" width="104" height="30" rx="4" fill="url(#gGpu)" stroke="#4a5068"/>${fan(288,147,11)}${fan(318,147,11)}<rect x="336" y="138" width="26" height="18" rx="2" fill="#262a38"/><path d="M264 160h100" stroke="url(#gRgb)" stroke-width="2"/><path d="M264 160h100" stroke="url(#gRgb)" stroke-width="5" filter="url(#glow)" opacity=".7"/>`)}
+    ${G(st,'psu',`<rect x="258" y="206" width="110" height="42" rx="3" fill="#15171f" stroke="#2c3146"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${266+i*7}" y="214" width="3" height="26" rx="1.5" fill="#262a38"/>`).join('')}<text x="350" y="231" fill="#7b8098" font-size="8" font-family="Inter" font-weight="700" text-anchor="middle">850W</text>
+      <path d="M300 206c0-20 10-30 30-38M318 206c0-18 8-28 24-36" stroke="#3a3f55" stroke-width="3" fill="none"/>`)}
+    <rect x="256" y="40" width="114" height="210" rx="6" fill="url(#gGlass)" class="g ${st.case}" pointer-events="none"/></svg>`;
+  }
+  if(S.preset==='MacBook'){
+    const st=pieceStates(t,[{id:'base'},{id:'keys'},{id:'lid'},{id:'disp'}]);
+    return `<svg viewBox="0 0 400 290" aria-label="MacBook being built">${DEFS}
+    <ellipse cx="200" cy="262" rx="185" ry="9" fill="#000" opacity=".22"/>
+    ${G(st,'lid',`<rect x="74" y="22" width="252" height="164" rx="12" fill="#1c1e24" stroke="#9aa0ad" stroke-width="2"/><rect x="82" y="30" width="236" height="148" rx="4" fill="#07080c"/><rect x="186" y="30" width="28" height="7" rx="3.5" fill="#1c1e24"/><circle cx="200" cy="33" r="1.4" fill="#2f3a5e"/>`)}
+    ${G(st,'disp',`<rect x="82" y="38" width="236" height="140" rx="2" fill="url(#gWall)"/><path d="M82 140c50-40 110 20 236-40v78H82z" fill="#0b1a7a" opacity=".55"/><path d="M82 110c80-30 140 40 236-20" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+      <rect x="82" y="38" width="236" height="7" fill="#000" opacity=".25"/><rect x="150" y="160" width="100" height="12" rx="5" fill="#fff" opacity=".22"/>${[0,1,2,3,4,5].map(i=>`<rect x="${156+i*15}" y="162" width="9" height="8" rx="2" fill="#fff" opacity=".7"/>`).join('')}<path d="M90 44l70 0-50 90z" fill="#fff" opacity=".07"/>`)}
+    ${G(st,'base',`<rect x="72" y="184" width="256" height="6" rx="2" fill="#2a2d35"/><path d="M40 190h320l26 46H14z" fill="url(#gAlu)" stroke="#a3a8b4"/><path d="M14 236h372v6a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#9ca1ad"/><path d="M176 236h48v3a4 4 0 0 1-4 4h-40a4 4 0 0 1-4-4z" fill="#8a8f9b"/>`)}
+    ${G(st,'keys',`<path d="M70 194h260l10 18H60z" fill="#c9ccd5"/>${keyRows(66,334,196,4,3.2,1.2,2.4,'#24262d')}<path d="M152 216h96l6 16H146z" fill="#d6d9e0" stroke="#b5b9c4"/>`)}
+    </svg>`;
+  }
+  if(S.preset==='Console'){
+    const st=pieceStates(t,[{id:'con',words:['console']},{id:'pad',words:['controller','pad']},{id:'game',words:['game']}]);
+    return `<svg viewBox="0 0 400 290" aria-label="Console setup being collected">${DEFS}
+    <ellipse cx="200" cy="266" rx="180" ry="9" fill="#000" opacity=".25"/>
+    ${G(st,'con',`<path d="M228 36l18 10v206l-18 8z" fill="#0d0f15"/><rect x="146" y="30" width="84" height="232" rx="14" fill="url(#gCase)"/><rect x="152" y="38" width="6" height="214" rx="3" fill="url(#gRgb)"/><rect x="150" y="38" width="10" height="214" rx="5" fill="url(#gRgb)" filter="url(#glow)" opacity=".6"/>
+      ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${170+i*6}" y="42" width="3" height="20" rx="1.5" fill="#2c3146"/>`).join('')}<rect x="172" y="150" width="46" height="3" rx="1.5" fill="#0b0c12"/><circle cx="220" cy="240" r="3" fill="#21d4fd"/><circle cx="220" cy="240" r="6" fill="#21d4fd" filter="url(#glow)" opacity=".6"/><rect x="164" y="258" width="48" height="8" rx="3" fill="#0b0c12"/>`)}
+    ${G(st,'pad',`<path d="M24 214c4-18 18-26 36-26h60c18 0 32 8 36 26l10 34c3 12-10 22-22 14l-18-16H64l-18 16c-12 8-25-2-22-14z" fill="#1b1e2a" stroke="#3a3f55"/><rect x="70" y="190" width="40" height="14" rx="4" fill="#2c3146"/><path d="M70 205h40" stroke="url(#gRgb)" stroke-width="2"/>
+      <path d="M48 214h6v-6h6v6h6v6h-6v6h-6v-6h-6z" fill="#3d4356"/><circle cx="128" cy="207" r="4" fill="#21d4fd"/><circle cx="137" cy="215" r="4" fill="#ff3d81"/><circle cx="119" cy="215" r="4" fill="#7b5cff"/><circle cx="128" cy="223" r="4" fill="#b7f03a"/>
+      <circle cx="74" cy="232" r="9" fill="#0f1118" stroke="#3a3f55" stroke-width="2"/><circle cx="106" cy="232" r="9" fill="#0f1118" stroke="#3a3f55" stroke-width="2"/>`)}
+    ${G(st,'game',`<path d="M346 112l8 4v114l-8 4z" fill="#0d0f15"/><rect x="266" y="112" width="80" height="122" rx="4" fill="#15171f"/><rect x="272" y="118" width="68" height="110" rx="2" fill="url(#gBox)"/><circle cx="318" cy="146" r="12" fill="#ffd166" opacity=".9"/><path d="M272 228l20-38 14 16 18-28 16 22v28z" fill="#1b0f3d" opacity=".8"/>
+      <rect x="278" y="196" width="44" height="6" rx="2" fill="#fff" opacity=".9"/><rect x="278" y="206" width="28" height="4" rx="2" fill="#fff" opacity=".6"/><rect x="266" y="112" width="80" height="10" fill="#21d4fd" opacity=".9"/>`)}
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 256 256" aria-label="Goal progress">${DEFS}<circle cx="128" cy="128" r="96" fill="none" stroke="#ffffff22" stroke-width="22"/>
+    <circle cx="128" cy="128" r="96" fill="none" stroke="url(#gRgb)" stroke-width="22" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="${603*(1-pct)}" transform="rotate(-90 128 128)" style="transition:stroke-dashoffset .8s"/>
+    <text x="128" y="140" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="Inter">${Math.floor(pct*100)}%</text></svg>`;
+}
+
+function renderHome(){
+  const t=T(),pct=t.goal?Math.min(1,t.have/t.goal):0;
+  $('goalChip').textContent=S.goal;
+  $('stage').innerHTML=drawing(t);
+  $('goalName').textContent='Saving for '+S.goal;
+  $('haveBig').textContent=fmt(t.have);
+  $('ofGoal').textContent='of '+fmt(t.goal);
+  $('barFill').style.width=(pct*100)+'%';
+  $('pctTxt').textContent=Math.floor(pct*100)+'% built · '+t.unlocked+' of '+S.parts.length+' parts unlocked';
+  const ni=t.unlocked<S.parts.length?t.unlocked:-1;
+  const wk=t.perWeek>0&&t.goal>t.have?Math.ceil((t.goal-t.have)/t.perWeek):null;
+  $('nextC').innerHTML=ni<0?`<div class="ico" style="background:var(--ok);color:var(--okInk)">${icon('check')}</div><div><b>Everything unlocked</b><div class="sm mute">Go get your ${esc(S.goal)}.</div></div>`
+    :`<div class="ico">${icon('lock')}</div><div style="flex:1"><div class="sm mute">Next unlock</div><b>${esc(S.parts[ni].n)}</b><div class="sm mute">${fmt(t.cum[ni]-t.have)} to go${wk?` · goal in ~${wk} week${wk>1?'s':''}`:''}</div></div>`;
+  $('kpis').innerHTML=`<div class="kpi"><span class="sm mute">Earned</span><b>${fmt(t.earned)}</b></div><div class="kpi"><span class="sm mute">Parent match</span><b>${fmt(t.match)}</b></div><div class="kpi"><span class="sm mute">Leaks</span><b style="color:var(--bad)">${fmt(t.leaks)}</b></div>`;
+  $('partCount').textContent=t.unlocked+'/'+S.parts.length;
+  $('parts').innerHTML=S.parts.map((p,i)=>`<li class="${i<t.unlocked?'on':''}"><span class="dot">${icon(i<t.unlocked?'check':'lock')}</span><span class="nm">${esc(p.n)}</span><span class="pr">${fmt(+p.p||0)}</span></li>`).join('');
+  const r=[...S.entries].sort((a,b)=>b.t-a.t).slice(0,4);
+  $('recent').innerHTML=r.length?r.map(row).join(''):`<div class="empty">No money logged yet.<br>Tap <b>+</b> after your first job.</div>`;
+}
+const row=(e,del)=>`<div class="hrow"><div class="hic ${e.k==='earn'?'e':'l'}">${icon(e.k==='earn'?'up':'down')}</div><div style="flex:1"><div style="font-weight:600">${esc(e.s)}</div><div class="sm mute">${new Date(e.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}${e.h?` · ${e.h} h`:''}${e.n?' · '+esc(e.n):''}</div></div><span class="amt" style="color:${e.k==='earn'?'var(--ink)':'var(--bad)'}">${e.k==='earn'?'+':'−'}${fmt(e.a)}</span>${del?`<button class="del" data-del="${e.id}" aria-label="Delete">${icon('x','style="width:18px;height:18px"')}</button>`:''}</div>`;
+
+function renderHustles(){
+  const q=S.quiz,t=T(),left=Math.max(0,t.goal-t.have);
+  $('qAge').value=q.age;$('qHrs').value=q.hrs;
+  document.querySelectorAll('.seg[data-q]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',q[s.dataset.q]===b.dataset.a)));
+  const top=HUSTLES.filter(h=>q.age>=h[1]&&!(h[2]&&q.bike==='No')&&!(h[3]&&q.stuff==='No'))
+    .map(h=>({h,s:(h[5]+h[6])/2+((q.like==='Anything'||q.like===h[4])?10:0)-h[7]/10})).sort((a,b)=>b.s-a.s).slice(0,3);
+  $('top3').innerHTML=top.length?top.map(({h},i)=>{const w=(h[5]+h[6])/2*q.hrs,wk=w>0&&left?Math.ceil(left/w):null;
+    return `<div class="hc"><div class="rank">${i+1}</div><h4>${esc(h[0])}</h4><div><span class="tag">${S.cur}${h[5]}–${h[6]}/hr</span><span class="tag">~${fmt(w)}/week</span>${wk?`<span class="tag">goal in ~${wk} wk</span>`:''}</div><div class="sm mute">${esc(h[8])}</div></div>`}).join('')
+    :`<div class="empty">Nothing fits these answers yet. Try changing one.</div>`;
+}
+
+function renderHistory(){
+  const list=[...S.entries].sort((a,b)=>b.t-a.t);let last='';
+  $('hist').innerHTML=list.length?list.map(e=>{const d=new Date(e.t).toLocaleDateString(undefined,{month:'long',year:'numeric'});const g=d!==last?`<div class="dgroup">${d}</div>`:'';last=d;return g+row(e,true)}).join(''):`<div class="empty">Nothing logged yet.</div>`;
+  const by={};S.entries.filter(e=>e.k==='earn').forEach(e=>{by[e.s]=by[e.s]||{a:0,h:0};by[e.s].a+=e.a;by[e.s].h+=e.h});
+  const arr=Object.entries(by).sort((a,b)=>b[1].a-a[1].a);
+  const best=arr.filter(([,v])=>v.h>0).map(([n,v])=>[n,v.a/v.h]).sort((a,b)=>b[1]-a[1])[0];
+  $('bestCard').innerHTML=`<div class="sm mute">Best paying hustle</div>`+(best?`<h3 style="font-size:20px;margin:6px 0 2px">${esc(best[0])}</h3><div class="mute">${fmt(best[1])} per hour</div>`:`<p class="mute" style="margin:6px 0 0">Log hours with your earnings to see this.</p>`);
+  const max=arr.length?arr[0][1].a:1;
+  $('byHustle').innerHTML=`<h3 style="font-size:17px;margin-bottom:10px">Earned by hustle</h3>`+(arr.length?arr.map(([n,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px" class="sm"><span>${esc(n)}</span><b>${fmt(v.a)}</b></div><div class="bar" style="margin:6px 0 0;height:6px"><i style="width:${v.a/max*100}%"></i></div></div>`).join(''):`<p class="sm mute" style="margin:0">Nothing yet.</p>`);
+}
+
+function presetCards(sel){return Object.entries(PRESETS).map(([k,v])=>`<button class="pre ${sel===k?'on':''}" data-p="${k}"><b>${k}</b><span class="sm mute">${v.d}</span></button>`).join('')}
+function renderGoal(){
+  $('presets').innerHTML=presetCards(S.preset);
+  $('gName').value=S.goal;$('gStart').value=S.start;$('gCur').value=S.cur;
+  $('editParts').innerHTML=S.parts.map((p,i)=>`<div class="prow"><input class="inp" aria-label="Part name" data-pn="${i}" value="${esc(p.n)}"><input class="inp" aria-label="Price" type="number" inputmode="decimal" min="0" data-pp="${i}" value="${+p.p||0}"><button class="del" data-pdel="${i}" aria-label="Remove part">${icon('x','style="width:18px;height:18px"')}</button></div>`).join('');
+  document.querySelectorAll('#matchOn button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===S.match.on));
+  $('mRatio').value=S.match.ratio;$('mCap').value=S.match.cap;
+}
+
+function renderLists(){
+  S.myH=S.myH||[];S.myL=S.myL||[];
+  const cur=$('hustle').value;
+  $('hustle').innerHTML=S.myH.map(n=>`<option>${esc(n)}</option>`).join('')+HUSTLES.map(h=>`<option>${esc(h[0])}</option>`).join('')+'<option value="__other">Other…</option>';
+  if(cur&&[...$('hustle').options].some(o=>o.value===cur))$('hustle').value=cur;
+  const on=($('leakType').querySelector('.on')||{}).textContent;
+  $('leakType').innerHTML=[...LEAKS,...S.myL].map(n=>`<button>${esc(n)}</button>`).join('')+'<button data-other="1">Other…</button>';
+  const keep=[...$('leakType').children].find(b=>b.textContent===on)||$('leakType').children[0];keep.classList.add('on');
+  $('myItems').innerHTML=(S.myH.length||S.myL.length)?S.myH.map((n,i)=>`<span class="mychip">${esc(n)}<button class="del" data-rmh="${i}" aria-label="Remove ${esc(n)}">${icon('x','style="width:14px;height:14px"')}</button></span>`).join('')+S.myL.map((n,i)=>`<span class="mychip" style="background:light-dark(#fde8eb,#3a1820)">${esc(n)}<button class="del" data-rml="${i}" aria-label="Remove ${esc(n)}">${icon('x','style="width:14px;height:14px"')}</button></span>`).join(''):'<p class="sm mute" style="margin:0">Nothing yet.</p>';
+  otherVis();
+}
+function otherVis(){$('fOtherH').style.display=kind==='earn'&&$('hustle').value==='__other'?'':'none';const b=$('leakType').querySelector('.on');$('fOtherL').style.display=kind==='leak'&&b&&b.dataset.other?'':'none'}
+function all(){renderHome();renderHustles();renderHistory();renderLists();save()}
+function go(s){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s==='goal')renderGoal();window.scrollTo({top:0})}
+function toast(t){$('toastTxt').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),2400)}
+
+let kind='earn';
+function setKind(){document.querySelectorAll('#kind button').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));['fHustle','fHours'].forEach(i=>$(i).style.display=kind==='earn'?'':'none');$('fLeak').style.display=kind==='leak'?'':'none';$('kindHint').textContent=kind==='earn'?'Money you got paid':'Money spent on things that aren’t your goal';$('save').style.background=kind==='earn'?'var(--acc)':'var(--bad)';if($('myItems'))otherVis()}
+function openSheet(){$('curSign').textContent=S.cur;$('scrim').classList.add('on');$('sheet').classList.add('on');setTimeout(()=>$('amt').focus(),250)}
+function closeSheet(){$('scrim').classList.remove('on');$('sheet').classList.remove('on')}
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');if(s)go(s.dataset.s);
+  const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+  if(e.target.closest('[data-add]')){kind='earn';setKind();openSheet()}
+  const d=e.target.closest('[data-del]');if(d){S.entries=S.entries.filter(x=>x.id!==d.dataset.del);all()}
+});
+$('scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;setKind()}});
+$('leakType').addEventListener('click',e=>{const b=e.target.closest('button');if(b){[...$('leakType').children].forEach(x=>x.classList.toggle('on',x===b));otherVis();if(b.dataset.other)setTimeout(()=>$('otherL').focus(),50)}});
+$('hustle').addEventListener('change',()=>{otherVis();if($('hustle').value==='__other')$('otherH').focus()});
+$('myItems').addEventListener('click',e=>{const h=e.target.closest('[data-rmh]'),l=e.target.closest('[data-rml]');if(h)S.myH.splice(+h.dataset.rmh,1);if(l)S.myL.splice(+l.dataset.rml,1);if(h||l)all()});
+$('save').addEventListener('click',()=>{
+  const a=parseFloat($('amt').value);if(!(a>0)){$('amt').focus();return}
+  const before=T().unlocked;
+  let src;
+  if(kind==='earn'){src=$('hustle').value;if(src==='__other'){src=$('otherH').value.trim();if(!src){$('otherH').focus();return}
+      if($('saveH').checked&&!S.myH.includes(src)&&!HUSTLES.some(h=>h[0]===src))S.myH.unshift(src)}}
+  else{const b=$('leakType').querySelector('.on');src=b.textContent;if(b.dataset.other){src=$('otherL').value.trim();if(!src){$('otherL').focus();return}
+      if($('saveL').checked&&!S.myL.includes(src)&&!LEAKS.includes(src))S.myL.push(src)}}
+  S.entries.push({id:uid(),k:kind,a,s:src,h:kind==='earn'?(parseFloat($('hours').value)||0):0,n:$('note').value.trim(),t:Date.now()});
+  ['amt','hours','note','otherH','otherL'].forEach(i=>$(i).value='');closeSheet();go('home');all();
+  const t=T(),newly=S.parts.slice(before,t.unlocked).map(p=>p.n);
+  toast(newly.length?'Unlocked: '+newly.join(', '):kind==='earn'?'Added '+fmt(a):'Leak logged');
+});
+document.querySelectorAll('.seg[data-q]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.quiz[s.dataset.q]=b.dataset.a;renderHustles();save()}}));
+$('qAge').addEventListener('input',e=>{S.quiz.age=+e.target.value||0;renderHustles();save()});
+$('qHrs').addEventListener('input',e=>{S.quiz.hrs=+e.target.value||0;renderHustles();save()});
+function pick(p,keepMoney){const old=S;S=make(p);if(keepMoney&&old){S.entries=old.entries;S.start=old.start;S.cur=old.cur;S.match=old.match;S.quiz=old.quiz;S.myH=old.myH||[];S.myL=old.myL||[]}prevLit=null}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pick(b.dataset.p,true);renderGoal();all()}});
+$('onbPresets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pick(b.dataset.p,false);$('onb').classList.remove('on');all();go(b.dataset.p==='Custom'?'goal':'home')}});
+$('gName').addEventListener('input',e=>{S.goal=e.target.value||'My goal';all()});
+$('gStart').addEventListener('input',e=>{S.start=+e.target.value||0;all()});
+$('gCur').addEventListener('change',e=>{S.cur=e.target.value;all()});
+$('editParts').addEventListener('input',e=>{const t=e.target;if(t.dataset.pn)S.parts[+t.dataset.pn].n=t.value;if(t.dataset.pp)S.parts[+t.dataset.pp].p=+t.value||0;all()});
+$('editParts').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(b&&S.parts.length>1){S.parts.splice(+b.dataset.pdel,1);renderGoal();all()}});
+$('addPart').addEventListener('click',()=>{S.parts.push({id:uid(),n:'New part',p:50});renderGoal();all()});
+$('matchOn').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.match.on=b.dataset.m==='1';renderGoal();all()}});
+$('mRatio').addEventListener('input',e=>{S.match.ratio=+e.target.value||0;all()});
+$('mCap').addEventListener('input',e=>{S.match.cap=+e.target.value||0;all()});
+$('reset').addEventListener('click',()=>$('resetAsk').style.display='block');
+$('resetNo').addEventListener('click',()=>$('resetAsk').style.display='none');
+$('resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}$('resetAsk').style.display='none';S=make('Gaming PC');$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')});
+
+setKind();
+if(!S||!S.parts){S=make('Gaming PC');$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')}
+all();
+}
+</script>
+</body>
+</html>
