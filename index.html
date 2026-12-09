@@ -78,7 +78,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
 </aside>
 
 <main class="main">
-<div class="mhead"><div class="brand"><div class="mark"><span></span></div>Earn Your Setup</div><span class="chip" id="goalChip"></span></div>
+<div class="mhead"><div class="brand"><div class="mark"><span></span></div>Earn Your Setup</div><button class="chip" id="goalChip" data-go="home" style="min-height:36px"></button></div>
 
 <style>
 .hero{display:grid;gap:20px}
@@ -113,6 +113,16 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
 .parts .pr{font-weight:600;white-space:nowrap}
 .mini{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.mini:last-child{border:0}
 .empty{padding:18px;text-align:center;color:var(--mute);background:var(--surf2);border-radius:14px}
+.parts .nm small{display:block;font-size:12px;font-weight:500;color:var(--mute);text-decoration:none}
+.sharebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--surf);font-weight:600}
+.lvrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lvbadge{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#3346ff,#7b5cff);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;box-shadow:0 6px 14px rgba(51,70,255,.3)}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border:0}
+.mchk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.mrow.done .mchk{background:var(--ok);border-color:var(--ok);color:var(--okInk)}
+.mrow.done .mt{color:var(--mute);text-decoration:line-through}
+.xp{font-size:12px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.mbar{height:6px;border-radius:9px;background:var(--surf2);overflow:hidden;margin-top:6px}.mbar i{display:block;height:100%;background:var(--acc)}
 </style>
 <section class="screen on" id="s-home">
   <div class="card hero">
@@ -124,9 +134,11 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
       <div class="bar"><i id="barFill"></i></div>
       <div class="sm mute" id="pctTxt"></div>
       <div class="nextc" id="nextC"></div>
+      <button class="sharebtn" id="shareBtn"><svg class="i" style="width:18px;height:18px"><use href="#i-up"/></svg>Share my progress</button>
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
+  <div class="card" id="missions" style="margin-top:16px"></div>
   <div class="grid2">
     <div class="card"><div class="ptitle"><h3>Build checklist</h3><span class="sm mute" id="partCount"></span></div><ul class="parts" id="parts"></ul><p class="sm mute" style="margin:10px 0 0">Example prices. Change them in My goal.</p></div>
     <div class="card"><div class="ptitle"><h3>Recent</h3><button class="sm" style="color:var(--acc);font-weight:600;min-height:44px" data-go="history">See all</button></div><div id="recent"></div></div>
@@ -145,11 +157,35 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
 .rank{grid-row:span 3;width:36px;height:36px;border-radius:11px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
 .hc h4{margin:0;font-size:16px;letter-spacing:-.01em}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-right:6px;white-space:nowrap}
+.kit{display:none}.kit.on{display:block;animation:in .2s ease}
+.flyer{--fc:#3346ff;aspect-ratio:8.5/11;background:#fff;color:#0e1020;border-radius:10px;box-shadow:0 20px 40px rgba(14,16,32,.18);overflow:hidden;display:flex;flex-direction:column;font-size:clamp(9px,1.9vw,14px)}
+@media(min-width:960px){.flyer{font-size:13px}}
+.flyer .ftop{background:var(--fc);color:#fff;padding:7% 7% 6%}
+.flyer .ftop h1{font-size:4.2em;line-height:.95;letter-spacing:-.04em;font-weight:800}
+.flyer .ftop p{font-size:1.4em;margin-top:.6em;opacity:.9}
+.flyer .fmid{padding:5% 7%;flex:1;display:flex;flex-direction:column;gap:.9em}
+.flyer .fli{display:flex;gap:.7em;align-items:center;font-size:1.35em;font-weight:600}
+.flyer .fli b{width:1.4em;height:1.4em;border-radius:50%;background:var(--fc);color:#fff;display:grid;place-items:center;font-size:.8em;flex:none}
+.flyer .fprice{align-self:flex-start;background:#b7f03a;color:#1b2600;font-weight:800;font-size:2em;padding:.25em .6em;border-radius:.4em;transform:rotate(-2deg);margin:.2em 0}
+.flyer .fme{font-size:1.2em;line-height:1.4;color:#3b3f58}
+.flyer .fcon{font-size:1.4em;font-weight:800}
+.flyer .ftabs{display:grid;grid-template-columns:repeat(8,1fr);border-top:2px dashed #9aa0b4;height:24%}
+.flyer .ftabs div{border-right:2px dashed #9aa0b4;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font-size:.95em;font-weight:700;padding:.4em 0;text-align:center;overflow:hidden}
+.flyer .ftabs div:last-child{border-right:0}
+.msg{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.msg p{margin:8px 0 12px;white-space:pre-wrap;line-height:1.5}
+.copyb{border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;font-weight:600;color:var(--acc);background:var(--surf)}
+.prow2{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.prow2:last-child{border:0}.prow2 b{white-space:nowrap}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .flyer{width:8.1in;height:10.4in;overflow:hidden;aspect-ratio:auto;border-radius:0;box-shadow:none;font-size:20px;display:flex;flex-direction:column}#printArea .fmid{flex:1 1 auto;min-height:0}#printArea .ftabs{height:2.2in;flex:none}@page{size:letter;margin:.2in}}
+#printArea{display:none}
 .note{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);background:var(--surf2);padding:12px 14px;border-radius:12px;margin-top:14px}
 </style>
 <section class="screen" id="s-hustles">
-  <h2 style="font-size:26px;margin:4px 0 4px">Find your best hustles</h2>
-  <p class="mute" style="margin:0 0 16px">Five questions. Your top three update as you answer.</p>
+  <h2 style="font-size:26px;margin:4px 0 4px">Hustle kit</h2>
+  <p class="mute" style="margin:0 0 14px">Find a hustle, get customers, set your price.</p>
+  <div class="seg" id="kitTabs" style="margin-bottom:16px"><button data-k="find" class="on">Find</button><button data-k="flyer">Flyer</button><button data-k="msgs">Messages</button><button data-k="prices">Prices</button></div>
+  <div class="kit on" id="k-find">
+  <p class="mute" style="margin:0 0 14px">Five questions. Your top three update as you answer.</p>
   <div class="grid2" style="margin-top:0">
     <div class="card qgrid" style="align-content:start">
       <div><span class="lbl">Your age</span><input class="inp" id="qAge" type="number" inputmode="numeric" min="10" max="25"></div>
@@ -159,6 +195,32 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
       <div style="grid-column:1/-1"><span class="lbl">What do you enjoy?</span><div class="seg" data-q="like"><button data-a="Anything">Anything</button><button data-a="Outdoors">Outdoors</button><button data-a="Pets">Pets</button><button data-a="Kids">Kids</button><button data-a="Tech">Tech</button><button data-a="Selling">Selling</button></div></div>
     </div>
     <div style="display:grid;gap:10px;align-content:start" id="top3"></div>
+  </div>
+  </div>
+  <div class="kit" id="k-flyer">
+    <div class="grid2" style="margin-top:0">
+      <div class="card qgrid" style="align-content:start;grid-template-columns:minmax(0,1fr)">
+        <div><span class="lbl">Hustle</span><select class="inp" id="fHustleSel"></select></div>
+        <div class="qgrid"><div><span class="lbl">Your first name</span><input class="inp" id="fName" placeholder="Max"></div><div><span class="lbl">Price</span><input class="inp" id="fPrice"></div></div>
+        <div><span class="lbl">When you're free</span><input class="inp" id="fWhen"></div>
+        <div><span class="lbl">Contact <span class="mute" style="font-weight:400">(a parent's number is safest)</span></span><input class="inp" id="fContact" placeholder="Text my mom: 555-0123"></div>
+        <label class="chk"><input type="checkbox" id="fGoal" checked>Say what I'm saving for</label>
+        <div><span class="lbl">Color</span><div class="seg" id="fTheme"><button data-t="0" class="on">Blue</button><button data-t="1">Green</button><button data-t="2">Orange</button><button data-t="3">Black</button></div></div>
+        <button class="save" id="printFlyer" style="margin-top:4px">Print flyer</button>
+        <p class="sm mute" style="margin:0" id="printNote">Prints on Letter or A4 paper. Cut the strips at the bottom so people can tear off your number.</p>
+      </div>
+      <div><div class="flyer" id="flyer"></div></div>
+    </div>
+  </div>
+  <div class="kit" id="k-msgs">
+    <p class="mute" style="margin:0 0 14px">Ready-to-send messages, filled in from your flyer details. Tap Copy and paste them anywhere.</p>
+    <div style="display:grid;gap:12px" id="msgList"></div>
+  </div>
+  <div class="kit" id="k-prices">
+    <div class="grid2" style="margin-top:0">
+      <div class="card"><h3 style="font-size:17px;margin-bottom:10px">What to charge</h3><div id="priceList"></div><p class="sm mute" style="margin:10px 0 0">Estimates for teens. Ask around to see what people near you charge.</p></div>
+      <div class="card"><h3 style="font-size:17px;margin-bottom:10px">Pricing tips</h3><div id="priceTips"></div></div>
+    </div>
   </div>
   <div class="note"><svg class="i" style="width:18px;height:18px"><use href="#i-shield"/></svg><span>Pay rates are rough estimates. Ask around to see what people near you charge. A parent approves online selling or online work, you never meet a buyer alone, and in-person jobs are for neighbors and people your family knows.</span></div>
 </section>
@@ -260,6 +322,12 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
   </div>
   <button class="save" id="save">Save</button>
 </div>
+<div class="scrim" id="shScrim"></div>
+<div class="sheet" id="shSheet" role="dialog" aria-modal="true" aria-label="Share your progress"><div class="grab"></div>
+  <h3 style="font-size:20px;margin-bottom:4px">Share your progress</h3><p class="sm mute" style="margin:0 0 12px" id="shHint">Press and hold the picture to save or share it.</p>
+  <img id="shImg" alt="Your progress card" style="width:100%;max-width:300px;display:block;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+  <a class="save" id="shDl" download="my-progress.png" style="display:grid;place-items:center;text-decoration:none">Download picture</a>
+</div>
 <div class="toast" id="toast"><span class="k"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg></span><span id="toastTxt"></span></div>
 
 <div class="onb" id="onb"><div class="box">
@@ -295,6 +363,28 @@ const HUSTLES=[
  ['Thrift flipping',15,0,0,'Selling',10,25,30,'With a parent. Start with what you know: games, sneakers, gear.'],
  ['Part-time job',16,0,0,'Anything',12,17,0,'Check the minimum working age where you live.']
 ];
+const KIT=[
+ ['GAMES & GEAR FOR SALE','item',0,['Tested and working','Clean, with clear photos','Pick up with a parent present'],'Great games and gear, fair prices.'],
+ ['YARD WORK','yard',2,['Leaf raking and bagging','Weeding and tidy-ups','Done the same weekend'],'Your yard, cleaned up this weekend.'],
+ ['SNOW SHOVELING','driveway',1,['Driveways and sidewalks','Before school or after','Snow-day deals'],'Wake up to a clear driveway.'],
+ ['DOG WALKING','walk',.5,['30-minute walks','Fresh water and a treat','Photo update after every walk'],'Happy dogs, every day.'],
+ ['CAR WASH','car',1.25,['Hand wash and dry','Wheels and windows','In your own driveway'],'A shiny car without leaving home.'],
+ ['BIN CLEANING','bin',.4,['Scrubbed and rinsed','No more smell','The day after pickup'],'Fresh, clean trash bins.'],
+ ['PLANT & HOUSE SITTING','visit',.5,['Plants watered','Mail brought in','Pets fed if needed'],'Going away? I’ll look after things.'],
+ ['BABYSITTING','hour',1,['Games and homework help','Bedtime routines','Evenings and weekends'],'Fun, caring and reliable.'],
+ ['TUTORING','session',1,['Math, reading, homework','Patient and friendly','At your home or online'],'Homework help that actually helps.'],
+ ['TECH HELP','visit',1,['Phones, Wi-Fi and TVs','New device setup','Clear, patient explanations'],'Tech problems? I can fix that.'],
+ ['GAME COACHING','session',1,['Tips to improve fast','Good habits and fair play','With a parent’s OK'],'Level up with a patient coach.'],
+ ['ERRANDS & DELIVERIES','errand',.75,['Groceries and pharmacy','Quick and careful','Nearby only'],'I’ll pick it up for you.'],
+ ['HOLIDAY LIGHTS','house',2,['Setup and takedown','Ground level and low ladders','Neat and safe'],'Lights up, no ladder stress.'],
+ ['VIDEO EDITING','video',2,['Short videos and thumbnails','Fast turnaround','Free sample first'],'Videos that look pro.'],
+ ['THRIFT FINDS FOR SALE','item',0,['Checked and cleaned','Fair prices','Pick up with a parent present'],'Cool finds, fair prices.'],
+ ['AVAILABLE FOR WORK','hour',1,['Reliable and on time','Weekends and holidays','Friendly and hard-working'],'Looking for a part-time job.']
+];
+const THEMES=['#3346ff','#16a34a','#f97316','#111322'];
+const LEVELS=[['Rookie',0],['Hustler',500],['Pro',1500],['Boss',3500],['Legend',7000]];
+const SHORT=['selling old stuff','yard work','snow shoveling','dog walking','car washing','bin cleaning','house sitting','babysitting','tutoring','tech help','game coaching','errands','light setup','video editing','thrift flipping','work'];
+const DAY=864e5;
 const KEY='earnYourSetup.v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const make=pr=>({goal:pr==='Custom'?'My goal':pr,preset:pr,parts:PRESETS[pr].p.map(([n,p])=>({id:uid(),n,p})),start:0,cur:'$',entries:[],match:{on:false,ratio:0.5,cap:300},quiz:{age:15,hrs:6,bike:'No',stuff:'Yes',like:'Anything'},myH:[],myL:[]});
@@ -399,22 +489,77 @@ function drawing(t){
     <text x="128" y="140" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="Inter">${Math.floor(pct*100)}%</text></svg>`;
 }
 
+function topHustles(){
+  const q=S.quiz;
+  return HUSTLES.filter(h=>q.age>=h[1]&&!(h[2]&&q.bike==='No')&&!(h[3]&&q.stuff==='No'))
+    .map(h=>({h,s:(h[5]+h[6])/2+((q.like==='Anything'||q.like===h[4])?10:0)-h[7]/10})).sort((a,b)=>b.s-a.s).slice(0,3);
+}
+function rateInfo(){
+  const by={};S.entries.filter(e=>e.k==='earn'&&e.h>0).forEach(e=>{by[e.s]=by[e.s]||{a:0,h:0};by[e.s].a+=e.a;by[e.s].h+=e.h});
+  const best=Object.entries(by).map(([n,v])=>[n,v.a/v.h]).sort((a,b)=>b[1]-a[1])[0];
+  if(best&&best[1]>0)return{rate:best[1],name:best[0]};
+  const t=topHustles()[0];return t?{rate:(t.h[5]+t.h[6])/2,name:t.h[0]}:null;
+}
+const shortName=n=>{const i=HUSTLES.findIndex(h=>h[0]===n);return i>=0?SHORT[i]:n.toLowerCase()};
+const hrs=(amt,r)=>{const h=amt/r.rate;return h<1?'under 1 h':'≈ '+Math.round(h)+' h'};
+function weekStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return d.getTime()}
+function game(){
+  const ev=[...S.entries].sort((a,b)=>a.t-b.t);let run=0;const cum=S.parts.map(p=>run+=+p.p||0);
+  const unlockT=cum.map(()=>null);let earned=0,leaks=0;
+  const chk=t=>{const m=S.match.on?Math.min(S.match.cap,earned*S.match.ratio):0,have=S.start+earned+m-leaks;cum.forEach((c,i)=>{if(unlockT[i]===null&&c<=have&&cum[cum.length-1]>0)unlockT[i]=t})};
+  chk(ev.length?ev[0].t-1:0);
+  const firstUse={};
+  ev.forEach(e=>{if(e.k==='earn'){earned+=e.a;if(!(e.s in firstUse))firstUse[e.s]=e.t}else leaks+=e.a;chk(e.t)});
+  const now=Date.now(),cur=weekStart(now);
+  const missionsFor=ws=>{const d=new Date(ws);d.setDate(d.getDate()+7);const we=d.getTime();
+    const inW=ev.filter(e=>e.t>=ws&&e.t<we),earn=inW.filter(e=>e.k==='earn'),lk=inW.filter(e=>e.k==='leak');
+    const sum=earn.reduce((a,e)=>a+e.a,0);
+    const lastLeak=lk.length?Math.max(...lk.map(e=>e.t)):ws;
+    const days=earn.length?Math.max(0,Math.min(7,Math.floor((Math.min(now,we)-lastLeak)/DAY))):0;
+    const newH=earn.filter(e=>firstUse[e.s]===e.t).length;
+    const unl=unlockT.filter(t=>t!==null&&t>=ws&&t<we).length;
+    return[
+     {t:'Earn '+S.cur+'50 this week',p:Math.min(sum,50),g:50,lab:fmt(Math.min(sum,50))+' / '+S.cur+'50'},
+     {t:'Log 3 paid jobs',p:Math.min(earn.length,3),g:3,lab:Math.min(earn.length,3)+' / 3'},
+     {t:'7 days with no money leaks',p:days,g:7,lab:days+' / 7 days'},
+     {t:'Try a new hustle',p:Math.min(newH,1),g:1,lab:newH?'Done':'Not yet'},
+     {t:'Unlock a part',p:Math.min(unl,1),g:1,lab:unl?'Done':'Not yet'}].map(m=>({...m,done:m.p>=m.g}));
+  };
+  let done=0;if(ev.length){for(let ws=weekStart(ev[0].t);ws<=cur;){done+=missionsFor(ws).filter(m=>m.done).length;const d=new Date(ws);d.setDate(d.getDate()+7);ws=d.getTime()}}
+  const unlocked=unlockT.filter(t=>t!==null).length;
+  const xp=Math.floor(earned)+50*unlocked+100*done;
+  let li=0;LEVELS.forEach((l,i)=>{if(xp>=l[1])li=i});
+  const next=LEVELS[li+1];
+  let streak=0;{let ws=cur;const has=w=>{const d=new Date(w);d.setDate(d.getDate()+7);return ev.some(e=>e.k==='earn'&&e.t>=w&&e.t<d.getTime())};
+    if(!has(ws)){const d=new Date(ws);d.setDate(d.getDate()-7);ws=d.getTime()}
+    while(has(ws)){streak++;const d=new Date(ws);d.setDate(d.getDate()-7);ws=d.getTime()}}
+  return{xp,level:li+1,name:LEVELS[li][0],from:LEVELS[li][1],to:next?next[1]:null,nextName:next?next[0]:null,missions:missionsFor(cur),done,streak};
+}
+function renderMissions(){
+  const g=game(),pct=g.to?Math.min(1,(g.xp-g.from)/(g.to-g.from)):1;
+  $('goalChip').textContent='Lv '+g.level+' · '+g.name;
+  $('missions').innerHTML=`<div class="lvrow"><div class="lvbadge">${g.level}</div><div style="flex:1;min-width:160px"><b style="font-size:17px">${g.name}</b><div class="sm mute">${g.xp.toLocaleString()} XP${g.to?` · ${(g.to-g.xp).toLocaleString()} to ${g.nextName}`:' · Max level'}</div><div class="mbar" style="height:8px"><i style="width:${pct*100}%"></i></div></div>${g.streak?`<span class="xp" style="background:light-dark(#fff1e6,#3a2414);color:#f97316">${g.streak}-week streak</span>`:''}</div>
+  <div class="ptitle" style="margin:18px 0 2px"><h3>This week's missions</h3><span class="sm mute">${g.missions.filter(m=>m.done).length}/5 · new ones every Monday</span></div>
+  ${g.missions.map(m=>`<div class="mrow ${m.done?'done':''}"><span class="mchk">${m.done?icon('check','style="width:16px;height:16px"'):''}</span><div style="flex:1"><div class="mt" style="font-weight:600">${esc(m.t)}</div><div class="sm mute">${esc(m.lab)}</div>${!m.done&&m.g>1?`<div class="mbar"><i style="width:${m.p/m.g*100}%"></i></div>`:''}</div><span class="xp">+100 XP</span></div>`).join('')}
+  <p class="sm mute" style="margin:10px 0 0">XP: 1 per ${S.cur}1 earned, 50 per part unlocked, 100 per mission.</p>`;
+  return g;
+}
+
 function renderHome(){
   const t=T(),pct=t.goal?Math.min(1,t.have/t.goal):0;
-  $('goalChip').textContent=S.goal;
   $('stage').innerHTML=drawing(t);
   $('goalName').textContent='Saving for '+S.goal;
   $('haveBig').textContent=fmt(t.have);
   $('ofGoal').textContent='of '+fmt(t.goal);
   $('barFill').style.width=(pct*100)+'%';
   $('pctTxt').textContent=Math.floor(pct*100)+'% built · '+t.unlocked+' of '+S.parts.length+' parts unlocked';
-  const ni=t.unlocked<S.parts.length?t.unlocked:-1;
+  const ni=t.unlocked<S.parts.length?t.unlocked:-1,R=rateInfo();
   const wk=t.perWeek>0&&t.goal>t.have?Math.ceil((t.goal-t.have)/t.perWeek):null;
   $('nextC').innerHTML=ni<0?`<div class="ico" style="background:var(--ok);color:var(--okInk)">${icon('check')}</div><div><b>Everything unlocked</b><div class="sm mute">Go get your ${esc(S.goal)}.</div></div>`
-    :`<div class="ico">${icon('lock')}</div><div style="flex:1"><div class="sm mute">Next unlock</div><b>${esc(S.parts[ni].n)}</b><div class="sm mute">${fmt(t.cum[ni]-t.have)} to go${wk?` · goal in ~${wk} week${wk>1?'s':''}`:''}</div></div>`;
+    :`<div class="ico">${icon('lock')}</div><div style="flex:1"><div class="sm mute">Next unlock</div><b>${esc(S.parts[ni].n)}</b><div class="sm mute">${fmt(t.cum[ni]-t.have)} to go${R?` = ${hrs(t.cum[ni]-t.have,R)} of ${esc(shortName(R.name))}`:''}${wk?` · goal in ~${wk} week${wk>1?'s':''}`:''}</div></div>`;
   $('kpis').innerHTML=`<div class="kpi"><span class="sm mute">Earned</span><b>${fmt(t.earned)}</b></div><div class="kpi"><span class="sm mute">Parent match</span><b>${fmt(t.match)}</b></div><div class="kpi"><span class="sm mute">Leaks</span><b style="color:var(--bad)">${fmt(t.leaks)}</b></div>`;
   $('partCount').textContent=t.unlocked+'/'+S.parts.length;
-  $('parts').innerHTML=S.parts.map((p,i)=>`<li class="${i<t.unlocked?'on':''}"><span class="dot">${icon(i<t.unlocked?'check':'lock')}</span><span class="nm">${esc(p.n)}</span><span class="pr">${fmt(+p.p||0)}</span></li>`).join('');
+  $('parts').innerHTML=S.parts.map((p,i)=>`<li class="${i<t.unlocked?'on':''}"><span class="dot">${icon(i<t.unlocked?'check':'lock')}</span><span class="nm">${esc(p.n)}${i>=t.unlocked&&R?`<small>${hrs(+p.p||0,R)} of ${esc(shortName(R.name))}</small>`:''}</span><span class="pr">${fmt(+p.p||0)}</span></li>`).join('');
   const r=[...S.entries].sort((a,b)=>b.t-a.t).slice(0,4);
   $('recent').innerHTML=r.length?r.map(row).join(''):`<div class="empty">No money logged yet.<br>Tap <b>+</b> after your first job.</div>`;
 }
@@ -424,8 +569,7 @@ function renderHustles(){
   const q=S.quiz,t=T(),left=Math.max(0,t.goal-t.have);
   $('qAge').value=q.age;$('qHrs').value=q.hrs;
   document.querySelectorAll('.seg[data-q]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',q[s.dataset.q]===b.dataset.a)));
-  const top=HUSTLES.filter(h=>q.age>=h[1]&&!(h[2]&&q.bike==='No')&&!(h[3]&&q.stuff==='No'))
-    .map(h=>({h,s:(h[5]+h[6])/2+((q.like==='Anything'||q.like===h[4])?10:0)-h[7]/10})).sort((a,b)=>b.s-a.s).slice(0,3);
+  const top=topHustles();
   $('top3').innerHTML=top.length?top.map(({h},i)=>{const w=(h[5]+h[6])/2*q.hrs,wk=w>0&&left?Math.ceil(left/w):null;
     return `<div class="hc"><div class="rank">${i+1}</div><h4>${esc(h[0])}</h4><div><span class="tag">${S.cur}${h[5]}–${h[6]}/hr</span><span class="tag">~${fmt(w)}/week</span>${wk?`<span class="tag">goal in ~${wk} wk</span>`:''}</div><div class="sm mute">${esc(h[8])}</div></div>`}).join('')
     :`<div class="empty">Nothing fits these answers yet. Try changing one.</div>`;
@@ -463,7 +607,34 @@ function renderLists(){
   otherVis();
 }
 function otherVis(){$('fOtherH').style.display=kind==='earn'&&$('hustle').value==='__other'?'':'none';const b=$('leakType').querySelector('.on');$('fOtherL').style.display=kind==='leak'&&b&&b.dataset.other?'':'none'}
-function all(){renderHome();renderHustles();renderHistory();renderLists();save()}
+function kitInfo(name){const i=HUSTLES.findIndex(h=>h[0]===name);if(i>=0)return{k:KIT[i],h:HUSTLES[i]};return{k:[name.toUpperCase(),'job',1,['Reliable and on time','Friendly and careful','Fair prices'],'Local help from a neighbor.'],h:[name,13,0,0,'Anything',12,20,0,'']}}
+function priceFor(name){const {k,h}=kitInfo(name);if(!k[2])return null;const lo=Math.max(1,Math.round(h[5]*k[2])),hi=Math.max(lo+1,Math.round(h[6]*k[2]));return{lo,hi,unit:k[1]}}
+function kitDefaults(){S.kit=S.kit||{};const K=S.kit;const top=topHustles().find(x=>KIT[HUSTLES.indexOf(x.h)][2]>0);
+  if(!K.hustle)K.hustle=top?top.h[0]:HUSTLES[3][0];
+  if(K.when===undefined)K.when='Weekends and after school';if(K.name===undefined)K.name='';if(K.contact===undefined)K.contact='';if(K.theme===undefined)K.theme=0;if(K.goal===undefined)K.goal=true;
+  if(!K.price){const p=priceFor(K.hustle);K.price=p?S.cur+p.lo+' per '+p.unit:'Fair prices'}}
+function renderKit(){
+  kitDefaults();const K=S.kit,{k}=kitInfo(K.hustle);
+  const opts=[...(S.myH||[]),...HUSTLES.map(h=>h[0])];
+  $('fHustleSel').innerHTML=opts.map(n=>`<option ${n===K.hustle?'selected':''}>${esc(n)}</option>`).join('');
+  if(document.activeElement!==$('fName'))$('fName').value=K.name;if(document.activeElement!==$('fPrice'))$('fPrice').value=K.price;
+  if(document.activeElement!==$('fWhen'))$('fWhen').value=K.when;if(document.activeElement!==$('fContact'))$('fContact').value=K.contact;
+  $('fGoal').checked=K.goal;[...$('fTheme').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===K.theme));
+  const nm=K.name.trim()||'your neighbor',con=K.contact.trim()||'Your contact here';
+  $('flyer').style.setProperty('--fc',THEMES[K.theme]);
+  $('flyer').innerHTML=`<div class="ftop"><h1>${esc(k[0])}</h1><p>${esc(k[4])}</p></div><div class="fmid">${k[3].map(b=>`<div class="fli"><b>✓</b>${esc(b)}</div>`).join('')}
+   <div class="fprice">${esc(K.price)}</div><div class="fme">Hi, I'm ${esc(nm)}!${K.goal?` I'm saving up for a ${esc(S.goal)}.`:''} Available: ${esc(K.when)}.</div><div class="fcon">${esc(con)}</div></div>
+   <div class="ftabs">${Array(8).fill(`<div>${esc(k[0].split(' ')[0])} · ${esc(con)}</div>`).join('')}</div>`;
+  const hn=k[0].toLowerCase(),me=K.name.trim()||'[your name]',when=K.when.trim(),pr=K.price.trim(),goal=S.goal;
+  const M=[['To a neighbor',`Hi! I'm ${me} from down the street. I'm saving up for a ${goal}, so I'm offering ${hn} for ${pr}. I'm free ${when.toLowerCase()}. Would you like some help?${K.contact.trim()?` Questions? ${K.contact.trim()}`:''}`],
+    ['To a family friend',`Hi! It's ${me}. I started a small ${hn} business to earn my own ${goal}. It's ${pr}, and I'm free ${when.toLowerCase()}. Do you or anyone you know need help? Thank you!`],
+    ['After a job (repeat customer)',`Thanks again for letting me do your ${hn}! Would you like me to come back every week? Regular customers keep the same price: ${pr}.`],
+    ['Asking for a referral',`Hi! Thanks for being one of my first customers. If you know a neighbor who might need ${hn}, I'd really appreciate you passing on my number. Thank you!`]];
+  $('msgList').innerHTML=M.map(([h,t],i)=>`<div class="msg"><b>${esc(h)}</b><p id="m${i}">${esc(t)}</p><button class="copyb" data-copy="m${i}">Copy</button></div>`).join('')+`<div class="note" style="margin:0"><svg class="i" style="width:18px;height:18px"><use href="#i-shield"/></svg><span>Send these from a parent's phone or with a parent's OK.</span></div>`;
+  $('priceList').innerHTML=HUSTLES.map(h=>{const p=priceFor(h[0]);return `<div class="prow2"><span>${esc(h[0])}</span><b>${p?`${S.cur}${p.lo}–${p.hi} / ${p.unit}`:'Half to ⅔ of new price'}</b></div>`}).join('');
+  $('priceTips').innerHTML=[['Start at the low end','Get your first 3 happy customers, then raise your price a little.'],['Offer a regular deal','“Every Saturday for '+S.cur+'10 less per month” turns one job into many.'],['Bundle jobs','Car wash + vacuum, or walks + feeding, for one price.'],['Always say the price first','Agree on the price before you start, so nobody is surprised.'],['Ask for referrals','Happy customers tell neighbors. Use the referral message.']].map(([a,b])=>`<div class="prow2" style="display:block"><b style="white-space:normal">${esc(a)}</b><div class="mute">${esc(b)}</div></div>`).join('');
+}
+function all(){renderHome();renderMissions();renderHustles();renderKit();renderHistory();renderLists();save()}
 function go(s){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s==='goal')renderGoal();window.scrollTo({top:0})}
 function toast(t){$('toastTxt').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),2400)}
 
@@ -479,6 +650,36 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');if(d){S.entries=S.entries.filter(x=>x.id!==d.dataset.del);all()}
 });
 $('scrim').addEventListener('click',closeSheet);
+$('kitTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;[...$('kitTabs').children].forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.kit').forEach(k=>k.classList.toggle('on',k.id==='k-'+b.dataset.k))});
+$('fHustleSel').addEventListener('change',e=>{S.kit.hustle=e.target.value;const p=priceFor(e.target.value);S.kit.price=p?S.cur+p.lo+' per '+p.unit:'Fair prices';renderKit();save()});
+[['fName','name'],['fPrice','price'],['fWhen','when'],['fContact','contact']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.kit[k]=e.target.value;renderKit();save()}));
+$('fGoal').addEventListener('change',e=>{S.kit.goal=e.target.checked;renderKit();save()});
+$('fTheme').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.kit.theme=+b.dataset.t;renderKit();save()}});
+$('msgList').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const txt=$(b.dataset.copy).textContent;try{await navigator.clipboard.writeText(txt);b.textContent='Copied ✓'}catch(err){const r=document.createRange();r.selectNodeContents($(b.dataset.copy));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected, now copy'}setTimeout(()=>b.textContent='Copy',2000)});
+$('printFlyer').addEventListener('click',()=>{let pa=$('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}pa.innerHTML='';const cl=$('flyer').cloneNode(true);cl.removeAttribute('id');pa.appendChild(cl);try{window.print()}catch(e){}setTimeout(()=>{$('printNote').textContent='If nothing opened, open the app in Safari or Chrome to print.'},800)});
+async function shareCard(){
+  const t=T(),g=game(),pct=t.goal?Math.min(1,t.have/t.goal):0,W=1080,H=1920;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const bg=x.createRadialGradient(W*.7,200,50,W*.6,600,1500);bg.addColorStop(0,'#2d3378');bg.addColorStop(.55,'#14162b');bg.addColorStop(1,'#0a0b16');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const svg=$('stage').querySelector('svg').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','1000');svg.setAttribute('height','725');
+  svg.querySelectorAll('.g').forEach(n=>{if(!n.classList.contains('lit'))n.setAttribute('opacity','.12')});
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await new Promise(r=>{img.onload=r;img.onerror=r});try{x.drawImage(img,40,330,1000,725)}catch(e){}
+  x.fillStyle='#fff';x.font='800 92px Inter, sans-serif';x.textAlign='left';
+  x.fillText("I'm "+Math.floor(pct*100)+'% of the way',80,180);x.fillStyle='#c9cdf0';x.font='600 56px Inter, sans-serif';x.fillText('to my '+S.goal,80,260);
+  x.fillStyle='#fff';x.font='800 120px Inter, sans-serif';x.fillText(fmt(t.have),80,1220);x.fillStyle='#9aa0bf';x.font='500 48px Inter, sans-serif';x.fillText('of '+fmt(t.goal),80,1290);
+  x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.roundRect(80,1340,920,36,18);x.fill();const gr=x.createLinearGradient(80,0,1000,0);gr.addColorStop(0,'#ff3d81');gr.addColorStop(.5,'#7b5cff');gr.addColorStop(1,'#21d4fd');x.fillStyle=gr;x.beginPath();x.roundRect(80,1340,Math.max(36,920*pct),36,18);x.fill();
+  x.fillStyle='#fff';x.font='600 46px Inter, sans-serif';x.fillText(t.unlocked+' of '+S.parts.length+' parts unlocked',80,1460);
+  x.fillStyle='#b7f03a';x.beginPath();x.roundRect(80,1510,520,90,45);x.fill();x.fillStyle='#1b2600';x.font='800 44px Inter, sans-serif';x.fillText('Level '+g.level+' · '+g.name,120,1570);
+  x.fillStyle='#3346ff';x.beginPath();x.roundRect(80,1740,70,70,18);x.fill();x.strokeStyle='#fff';x.lineWidth=7;x.strokeRect(102,1762,26,26);
+  x.fillStyle='#fff';x.font='700 42px Inter, sans-serif';x.fillText('Earn Your Setup',170,1790);
+  const url=c.toDataURL('image/png');
+  try{const blob=await (await fetch(url)).blob();const file=new File([blob],'my-progress.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My progress'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  $('shImg').src=url;$('shDl').href=url;$('shScrim').classList.add('on');$('shSheet').classList.add('on');
+}
+$('shareBtn').addEventListener('click',shareCard);
+$('shScrim').addEventListener('click',()=>{$('shScrim').classList.remove('on');$('shSheet').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;setKind()}});
 $('leakType').addEventListener('click',e=>{const b=e.target.closest('button');if(b){[...$('leakType').children].forEach(x=>x.classList.toggle('on',x===b));otherVis();if(b.dataset.other)setTimeout(()=>$('otherL').focus(),50)}});
@@ -486,7 +687,7 @@ $('hustle').addEventListener('change',()=>{otherVis();if($('hustle').value==='__
 $('myItems').addEventListener('click',e=>{const h=e.target.closest('[data-rmh]'),l=e.target.closest('[data-rml]');if(h)S.myH.splice(+h.dataset.rmh,1);if(l)S.myL.splice(+l.dataset.rml,1);if(h||l)all()});
 $('save').addEventListener('click',()=>{
   const a=parseFloat($('amt').value);if(!(a>0)){$('amt').focus();return}
-  const before=T().unlocked;
+  const before=T().unlocked,gb=game();
   let src;
   if(kind==='earn'){src=$('hustle').value;if(src==='__other'){src=$('otherH').value.trim();if(!src){$('otherH').focus();return}
       if($('saveH').checked&&!S.myH.includes(src)&&!HUSTLES.some(h=>h[0]===src))S.myH.unshift(src)}}
@@ -495,7 +696,8 @@ $('save').addEventListener('click',()=>{
   S.entries.push({id:uid(),k:kind,a,s:src,h:kind==='earn'?(parseFloat($('hours').value)||0):0,n:$('note').value.trim(),t:Date.now()});
   ['amt','hours','note','otherH','otherL'].forEach(i=>$(i).value='');closeSheet();go('home');all();
   const t=T(),newly=S.parts.slice(before,t.unlocked).map(p=>p.n);
-  toast(newly.length?'Unlocked: '+newly.join(', '):kind==='earn'?'Added '+fmt(a):'Leak logged');
+  const ga=game(),nm=ga.missions.filter((m,i)=>m.done&&!gb.missions[i].done);
+  toast(ga.level>gb.level?'Level up! You are now a '+ga.name:newly.length?'Unlocked: '+newly.join(', '):nm.length?'Mission complete: '+nm[0].t+' (+100 XP)':kind==='earn'?'Added '+fmt(a)+' · +'+Math.floor(a)+' XP':'Leak logged');
 });
 document.querySelectorAll('.seg[data-q]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.quiz[s.dataset.q]=b.dataset.a;renderHustles();save()}}));
 $('qAge').addEventListener('input',e=>{S.quiz.age=+e.target.value||0;renderHustles();save()});
