@@ -340,6 +340,7 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}
 
 <script>
 {
+const PRODUCT=/*PRODUCT*/'setup';
 const PRESETS={
   'Gaming PC':{d:'Build it part by part',p:[['Case',80],['Power supply',90],['Motherboard',150],['RAM (32GB)',100],['SSD (1TB)',80],['CPU',200],['Graphics card',450],['Monitor',180],['Keyboard + mouse',70]]},
   'MacBook':{d:'Fill it up in four steps',p:[['First quarter',250],['Halfway there',250],['Three quarters',250],['MacBook Air',249]]},
@@ -347,6 +348,8 @@ const PRESETS={
   'First Car':{d:'Earn it piece by piece',p:[["Driver's ed & license",400],['Wheels & tires',1000],['Engine',1500],['Body & doors',1500],['Windows & lights',1000],['Insurance (6 months)',900],['Registration & plates',300]]},
   'Custom':{d:'Anything you want',p:[['My goal',500]]}
 };
+if(PRODUCT==='car'){for(const k in PRESETS)if(k!=='First Car')delete PRESETS[k]}else delete PRESETS['First Car'];
+const DEF=Object.keys(PRESETS)[0];
 const HUSTLES=[
  ['Sell old games, consoles & gear',13,0,1,'Selling',15,30,0,'With a parent, list on a local marketplace app. Clean it and shoot bright photos.'],
  ['Rake leaves / yard work',13,0,0,'Outdoors',12,20,0,'Knock on 10 neighbors’ doors on a weekend, with a parent’s OK.'],
@@ -400,7 +403,7 @@ const THEMES=['#3346ff','#16a34a','#f97316','#111322'];
 const LEVELS=[['Rookie',0],['Hustler',500],['Pro',1500],['Boss',3500],['Legend',7000]];
 const SHORT=['selling old stuff','yard work','snow shoveling','dog walking','car washing','bin cleaning','house sitting','babysitting','tutoring','tech help','game coaching','errands','light setup','video editing','thrift flipping','work'];
 const DAY=864e5;
-const KEY='earnYourSetup.v1';
+const KEY=PRODUCT==='car'?'earnYourCar.v1':'earnYourSetup.v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const make=pr=>({goal:pr==='Custom'?'My goal':pr,preset:pr,parts:PRESETS[pr].p.map(([n,p])=>({id:uid(),n,p})),start:0,cur:'$',entries:[],match:{on:false,ratio:0.5,cap:300},quiz:{age:15,hrs:6,bike:'No',stuff:'Yes',like:'Anything'},myH:[],myL:[]});
 const LEAKS=['Skins / in-game','Food','Subscriptions'];
@@ -625,7 +628,7 @@ function renderHistory(){
 
 function presetCards(sel){return Object.entries(PRESETS).map(([k,v])=>`<button class="pre ${sel===k?'on':''}" data-p="${k}"><b>${tr(k)}</b><span class="sm mute">${tr(v.d)}</span></button>`).join('')}
 function renderGoal(){
-  $('presets').innerHTML=presetCards(S.preset);
+  $('presets').innerHTML=presetCards(S.preset);$('presets').parentElement.style.display=Object.keys(PRESETS).length>1?'':'none';
   $('gName').value=tr(S.goal);$('gStart').value=S.start;$('gCur').value=S.cur;
   $('editParts').innerHTML=S.parts.map((p,i)=>`<div class="prow"><input class="inp" aria-label="${tr('Part name')}" data-pn="${i}" value="${esc(tr(p.n))}"><input class="inp" aria-label="${tr('Price')}" type="number" inputmode="decimal" min="0" data-pp="${i}" value="${+p.p||0}"><button class="del" data-pdel="${i}" aria-label="${tr('Remove part')}">${icon('x','style="width:18px;height:18px"')}</button></div>`).join('');
   document.querySelectorAll('#matchOn button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===S.match.on));
@@ -758,13 +761,12 @@ $('resetNo').addEventListener('click',()=>$('resetAsk').style.display='none');
 function switchLang(lg){const K=S.kit;let rw=false,rp=false;if(K){rw=K.when===tr('Weekends and after school');const p=priceFor(K.hustle);rp=K.price===(p?tr('{c}{n} per {unit}',{c:S.cur,n:p.lo,unit:tr(p.unit)}):tr('Fair prices'))}S.lang=lg;if(K){if(rw)delete K.when;if(rp)K.price=''}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){switchLang(b.dataset.lang);applyLang();all();renderGoal();save()}});
 $('onbLang').addEventListener('change',e=>{switchLang(e.target.value);applyLang();$('onbPresets').innerHTML=presetCards();setKind();save()});
-$('resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}$('resetAsk').style.display='none';const lg=S.lang;S=make('Gaming PC');S.lang=lg;$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')});
+$('resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}$('resetAsk').style.display='none';const lg=S.lang;S=make(DEF);S.lang=lg;if(PRODUCT==='car'){save();all();renderGoal();go('home')}else{$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')}});
 
 setKind();
 collectStatic();
-const DEEP={car:'First Car',pc:'Gaming PC',macbook:'MacBook',console:'Console'}[(new URLSearchParams(location.search).get('goal')||'').toLowerCase()];
-if(DEEP&&(!S||!S.parts||(S.preset!==DEEP&&!(S.entries||[]).length))){const lg=S&&S.lang;S=make(DEEP);S.lang=lg||detectLang();save()}
-if(!S||!S.parts){S=make('Gaming PC');S.lang=detectLang();$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')}
+if(S&&S.preset&&!PRESETS[S.preset]){S=null}
+if(!S||!S.parts){S=make(DEF);S.lang=detectLang();if(PRODUCT==='car')save();else{$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')}}
 if(!S.lang)S.lang='en';
 applyLang();setKind();
 all();
