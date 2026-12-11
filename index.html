@@ -408,7 +408,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=v=>S.cur+(Math.round(v*100)/100).toLocaleString(undefined,{maximumFractionDigits:v%1?2:0});
+const fmt=v=>{const r=Math.round(v*100)/100,d=r%1?2:0;return S.cur+r.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d})};
 const icon=(n,s='')=>`<svg class="i" ${s}><use href="#i-${n}"/></svg>`;
 
 function T(){
@@ -763,7 +763,7 @@ $('resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}cat
 setKind();
 collectStatic();
 const DEEP={car:'First Car',pc:'Gaming PC',macbook:'MacBook',console:'Console'}[(new URLSearchParams(location.search).get('goal')||'').toLowerCase()];
-if((!S||!S.parts)&&DEEP){S=make(DEEP);S.lang=detectLang();save()}
+if(DEEP&&(!S||!S.parts||(S.preset!==DEEP&&!(S.entries||[]).length))){const lg=S&&S.lang;S=make(DEEP);S.lang=lg||detectLang();save()}
 if(!S||!S.parts){S=make('Gaming PC');S.lang=detectLang();$('onbPresets').innerHTML=presetCards();$('onb').classList.add('on')}
 if(!S.lang)S.lang='en';
 applyLang();setKind();
