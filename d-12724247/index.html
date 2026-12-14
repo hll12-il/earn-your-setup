@@ -184,6 +184,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:55}
   <div class="sm mute" id="pHint"></div>
   <button class="btn" id="pSave">Save payment</button>
 </div></div>
+<div id="a2hs" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;background:#0f1222;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);max-width:520px;margin:0 auto"><b style="display:block;font-size:16px;margin-bottom:6px">Add this app to your Home Screen first</b><div style="font-size:14px;line-height:1.4;opacity:.9">Tap Share, then “Add to Home Screen”. On iPhone, data saved here in Safari does not move to the Home Screen app.</div><div id="a2hsMore" style="display:none;font-size:14px;line-height:1.4;opacity:.9;margin-top:6px">Already started here? Download a backup in Debts, then restore it in the Home Screen app.</div><button id="a2hsOk" style="margin-top:12px;background:#fff;color:#0f1222;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700">Got it</button></div>
 <div class="toast" id="toast"></div>
 <canvas id="cf"></canvas>
 
@@ -193,7 +194,11 @@ const KEY='debtFreeCountdown.v1';
 const $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,9);
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.debts))S={debts:[],budget:0,strategy:'snowball',cur:'$',pays:[]};
+function fixD(o){if(!o||typeof o!=='object'||!Array.isArray(o.debts))return null;o.debts=o.debts.filter(d=>d&&typeof d==='object').map(d=>({id:d.id||Math.random().toString(36).slice(2,10),name:String(d.name||'My debt'),bal:Math.max(0,+d.bal||0),orig:Math.max(0,+d.orig||+d.bal||0),apr:Math.min(100,Math.max(0,+d.apr||0)),min:Math.max(0,+d.min||0)}));
+  o.pays=Array.isArray(o.pays)?o.pays.filter(p=>p&&isFinite(p.amt)&&p.amt>0).map(p=>({...p,t:+p.t||Date.now()})):[];o.budget=Math.max(0,+o.budget||0);if(o.strategy!=='avalanche')o.strategy='snowball';if(typeof o.cur!=='string')o.cur='$';return o}
+S=fixD(S);if(!S)S={debts:[],budget:0,strategy:'snowball',cur:'$',pays:[]};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=(v,d)=>{v=Math.max(0,v||0);const dec=d===undefined?(v<100&&v%1?2:0):d;return S.cur+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})};
@@ -302,7 +307,7 @@ document.addEventListener('click',e=>{
   const dp=e.target.closest('[data-delpay]');if(dp){const p=S.pays.find(x=>x.id===dp.dataset.delpay);if(p){const d=S.debts.find(x=>x.id===p.debt);if(d)d.bal=+d.bal+p.amt;S.pays=S.pays.filter(x=>x!==p);save();all();toast('Payment removed')}return}
 });
 $('edList').addEventListener('input',e=>{const f=e.target.dataset.f,box=e.target.closest('[data-id]');if(!f||!box)return;const d=S.debts.find(x=>x.id===box.dataset.id);if(!d)return;
-  if(f==='name')d.name=e.target.value;else{const v=Math.max(0,parseFloat(e.target.value)||0);d[f]=v;if(f==='bal'&&v>d.orig)d.orig=v}save();all();const sumMin=S.debts.filter(x=>x.bal>0).reduce((a,x)=>a+(+x.min||0),0);$('minNote').textContent='Your minimums add up to '+fmt(sumMin)+' a month.'});
+  if(f==='name')d.name=e.target.value;else{let v=Math.max(0,parseFloat(e.target.value)||0);if(f==='apr')v=Math.min(100,v);d[f]=v;if(f==='bal'&&v>d.orig)d.orig=v}save();all();const sumMin=S.debts.filter(x=>x.bal>0).reduce((a,x)=>a+(+x.min||0),0);$('minNote').textContent='Your minimums add up to '+fmt(sumMin)+' a month.'});
 $('budget').addEventListener('input',e=>{S.budget=Math.max(0,parseFloat(e.target.value)||0);save();all()});
 $('cur').addEventListener('change',e=>{S.cur=e.target.value;save();all();renderSetup()});
 $('extra').addEventListener('input',()=>renderWhatIf(sim(+S.budget||0,S.strategy)));
@@ -310,18 +315,23 @@ $('strat').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('allMonths').addEventListener('click',()=>{showAll=!showAll;renderPlan()});
 function openSheet(){const ds=S.debts.filter(d=>d.bal>0.005);if(!ds.length){go('setup');toast('Add a debt first');return}
   const f=focusOrder(S.strategy)[0];$('pDebt').innerHTML=ds.map(d=>`<option value="${d.id}" ${f&&d.id===f.id?'selected':''}>${esc(d.name)} (${fmt(d.bal,0)} left)</option>`).join('');
-  $('pAmt').value='';$('pDate').value=new Date().toISOString().slice(0,10);$('pHint').textContent='Tip: log your minimum payments too, not just the extra.';$('sheet').classList.add('on');setTimeout(()=>$('pAmt').focus(),100)}
+  $('pAmt').value='';$('pDate').value=today();$('pDate').max=today();$('pHint').textContent='Tip: log your minimum payments too, not just the extra.';$('sheet').classList.add('on');setTimeout(()=>$('pAmt').focus(),100)}
 $('shClose').addEventListener('click',()=>$('sheet').classList.remove('on'));
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')});
 $('pSave').addEventListener('click',()=>{const a=parseFloat($('pAmt').value);if(!(a>0)){$('pAmt').focus();return}
-  const d=S.debts.find(x=>x.id===$('pDebt').value);if(!d)return;const amt=Math.min(a,+d.bal);
+  const d=S.debts.find(x=>x.id===$('pDebt').value);if(!d)return;const amt=Math.round(Math.min(a,+d.bal)*100)/100;if(a>+d.bal+0.005)setTimeout(()=>toast('Logged '+fmt(amt)+', the full balance of '+d.name),3200);
   const t=$('pDate').value?new Date($('pDate').value+'T12:00').getTime():Date.now();
   d.bal=Math.max(0,+d.bal-amt);S.pays.push({id:uid(),debt:d.id,amt,t});save();$('sheet').classList.remove('on');all();
   if(d.bal<=0.005){confetti();toast('🎉 '+d.name+' is PAID OFF!')}else toast('Nice! '+fmt(amt)+' closer to debt-free')});
 $('bkDown').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='debt-free-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()});
-$('bkUp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.debts))throw 0;S=o;save();renderSetup();all();toast('Backup restored')}catch(err){toast('That file is not a backup')}})});
+$('bkUp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=fixD(JSON.parse(t));if(!o)throw 0;S=o;save();renderSetup();all();toast('Backup restored')}catch(err){toast('That file is not a backup')}})});
 $('reset').addEventListener('click',()=>{if(confirm('Delete all debts and payments? This cannot be undone.')){S={debts:[],budget:0,strategy:'snowball',cur:S.cur,pays:[]};save();renderSetup();all()}});
 all();
+
+(function(){try{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+document.getElementById('a2hsOk').addEventListener('click',()=>{document.getElementById('a2hs').style.display='none';try{localStorage.setItem(KEY+'.a2hs','1')}catch(e){}});
+if(ios&&!sa&&!localStorage.getItem(KEY+'.a2hs'))setTimeout(()=>{document.getElementById('a2hsMore').style.display=S.debts.length?'block':'none';document.getElementById('a2hs').style.display='block'},1500)}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 </body>
