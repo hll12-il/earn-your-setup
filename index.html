@@ -27,6 +27,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Heebo,sy
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:10px}
 h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}.mute{color:var(--mute)}.sm{font-size:13px}svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* polish */
+button,.tab,.pre,.hc,.mi,label.ghost{transition:transform .12s ease,box-shadow .2s ease,background-color .2s ease}
+button:active,label.ghost:active{transform:scale(.97)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+.bar i,.mbar i{position:relative;overflow:hidden}
+.bar i::after,.mbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.near{box-shadow:0 0 0 0 rgba(183,240,58,.0);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(183,240,58,0))}50%{filter:drop-shadow(0 0 14px rgba(183,240,58,.55))}}
+.popme{animation:popme .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popme{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media (hover:hover){.hc:hover,.mi:hover,.pre:hover{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1.5px solid var(--line);background:var(--surf);color:var(--ink);border-radius:99px;min-height:40px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.more{display:grid;gap:8px}.mi{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.mi b{display:block;margin-bottom:4px}
 </style>
@@ -390,6 +403,13 @@ const L=()=>(S&&S.lang)||'en';
 const GA={'Gaming PC':'a gaming PC','MacBook':'a MacBook','Console':'a console','First Car':'my first car'},GM={'Gaming PC':'gaming PC','MacBook':'MacBook','Console':'console','First Car':'first car'};
 function gA(){return L()==='en'?(GA[S.preset]&&S.goal===S.preset?GA[S.preset]:S.goal):tr(S.goal)}
 function gM(){return L()==='en'?(GM[S.preset]&&S.goal===S.preset?GM[S.preset]:S.goal):tr(S.goal)}
+
+function countTo(el,to,f,dur){if(!el)return;const from=+el.dataset.v;el.dataset.v=to;if(!isFinite(from)||from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=f(to);return}
+  const t0=performance.now(),d=dur||700;cancelAnimationFrame(el._r);const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=f(k<1?Math.round(from+(to-from)*e):to);if(k<1)el._r=requestAnimationFrame(step);else el.textContent=f(to)};el._r=requestAnimationFrame(step)}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let c=$('cf');if(!c){c=document.createElement('canvas');c.id='cf';c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:80';document.body.appendChild(c)}const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,a:Math.random()*6,s:5+Math.random()*7,c:['#3346ff','#b7f03a','#21d4fd','#ffd166','#ff5fa2'][Math.floor(Math.random()*5)]}));let f=0;
+  (function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x+Math.sin(p.a)*8,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});if(++f<150)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+function celebrate(){confetti();const st=$('stage');if(st){st.classList.remove('popme');void st.offsetWidth;st.classList.add('popme')}try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function tr(k,v){let s=(I18N[L()]&&I18N[L()][k])||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
 const loc=()=>({he:'he-IL',es:'es',de:'de-DE',fr:'fr-FR'}[L()]||'en-US');
 const STATIC=[];
@@ -625,7 +645,7 @@ function renderHome(){
   const t=T(),pct=t.goal?Math.min(1,t.have/t.goal):0;
   $('stage').innerHTML=drawing(t);
   $('goalName').textContent=tr('Saving for {goal}',{goal:gA()});
-  $('haveBig').textContent=fmt(t.have);
+  countTo($('haveBig'),t.have,fmt);$('stage').classList.toggle('near',pct>=.85&&pct<1);
   $('ofGoal').textContent=tr('of {amt}',{amt:fmt(t.goal)});
   $('barFill').style.width=(pct*100)+'%';
   $('pctTxt').textContent=tr('{p}% built · {u} of {n} parts unlocked',{p:Math.floor(pct*100),u:t.unlocked,n:S.parts.length});
@@ -633,7 +653,7 @@ function renderHome(){
   const wk=t.perWeek>0&&t.goal>t.have?Math.ceil((t.goal-t.have)/t.perWeek):null;
   $('nextC').innerHTML=ni<0?`<div class="ico" style="background:var(--ok);color:var(--okInk)">${icon('check')}</div><div><b>${tr('Everything unlocked')}</b><div class="sm mute">${tr('Go get your {goal}.',{goal:esc(gM())})}</div></div>`
     :`<div class="ico">${icon('lock')}</div><div style="flex:1"><div class="sm mute">${tr('Next unlock')}</div><b>${esc(tr(S.parts[ni].n))}</b><div class="sm mute">${tr('{amt} to go',{amt:fmt(t.cum[ni]-t.have)})}${R?' = '+tr('{h} of {name}',{h:hrs(t.cum[ni]-t.have,R),name:esc(shortName(R.name))}):''}${wk?' · '+tr('goal in ~{n} wk',{n:wk}):''}</div></div>`;
-  $('kpis').innerHTML=`<div class="kpi"><span class="sm mute">${tr('Earned')}</span><b>${fmt(t.earned)}</b></div><div class="kpi"><span class="sm mute">${tr('Parent match')}</span><b>${fmt(t.match)}</b></div><div class="kpi"><span class="sm mute">${tr('Leaks')}</span><b style="color:var(--bad)">${fmt(t.leaks)}</b></div>`;
+  $('kpis').innerHTML=`<div class="kpi"><span class="sm mute">${tr('Earned')}</span><b>${fmt(t.earned)}</b></div><div class="kpi"><span class="sm mute">${tr('Parent match')}</span><b>${fmt(t.match)}</b></div><div class="kpi"><span class="sm mute">${tr('Leaks')}</span><b style="color:${t.leaks>0?'var(--bad)':'inherit'}">${fmt(t.leaks)}</b></div>`;
   $('partCount').textContent=t.unlocked+'/'+S.parts.length;
   $('parts').innerHTML=S.parts.map((p,i)=>`<li class="${i<t.unlocked?'on':''}"><span class="dot">${icon(i<t.unlocked?'check':'lock')}</span><span class="nm">${esc(tr(p.n))}${i>=t.unlocked&&R?`<small>${tr('{h} of {name}',{h:hrs(+p.p||0,R),name:esc(shortName(R.name))})}</small>`:''}</span><span class="pr">${fmt(+p.p||0)}</span></li>`).join('');
   const r=[...S.entries].sort((a,b)=>b.t-a.t).slice(0,4);
@@ -779,6 +799,7 @@ $('save').addEventListener('click',()=>{
   ['amt','hours','note','otherH','otherL'].forEach(i=>$(i).value='');closeSheet();go('home');all();
   const t=T(),newly=S.parts.slice(before,t.unlocked).map(p=>p.n);
   const ga=game(),nm=ga.missions.filter((m,i)=>m.done&&!gb.missions[i].done);
+  if(ga.level>gb.level||newly.length)setTimeout(celebrate,350);
   toast(ga.level>gb.level?tr('Level up! You are now a {name}',{name:ga.name}):newly.length?tr('Unlocked: {list}',{list:newly.map(tr).join(', ')}):nm.length?tr('Mission complete: {m} (+100 XP)',{m:nm[0].t}):kind==='earn'?tr('Added {a} · +{x} XP',{a:fmt(a),x:Math.floor(a)}):tr('Leak logged'));
 });
 document.querySelectorAll('.seg[data-q]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.quiz[s.dataset.q]=b.dataset.a;renderHustles();save()}}));
